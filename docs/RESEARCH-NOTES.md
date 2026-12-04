@@ -12,13 +12,15 @@ Pick about 5 rows, open the link, and confirm the date. The highest-stakes rows 
 - `imperial-urop-bursary`: opens Mon 14 Dec 2026, closing date not yet published
 
 ## Could NOT verify (sites blocked automated access); check by hand, then add or skip
+Retried on 4 Dec with a real browser (agent-browser). Physoc, ICR and UCL show Cloudflare "are you human" checks and the Crick refuses outright. **We don't try to get around bot protection**, so open these in a normal browser instead. The MRC CBU and Cambridge Amgen domains don't resolve at all.
+
 | Scheme | URL to check | What we know (unverified) |
 |---|---|---|
 | Physiological Society vacation studentships | physoc.org/supporting-you/grants/summer-studentships/ | Older third-party docs suggest up to ~£2,500 and a ~March deadline. The site returned 403. |
 | Francis Crick Institute summer student programme | crick.ac.uk/careers-and-study/students/summer-students | The 2026 call was announced around January. The page returned 403, and the news item needs a login. |
 | ICR Undergraduate Summer Scholarship Scheme | icr.ac.uk/study-and-careers/undergraduate-summer-scholarship-scheme | Returned 403. |
 | UCL Faculty of Life Sciences summer studentships | ucl.ac.uk/life-sciences/... | Returned 403. Possibly UCL students only. |
-| Amgen Cambridge and ETH host pages | (the Cambridge host domain didn't resolve) | Stipend and open date are unverified; closing date confirmed via the amgenscholars.com hub. |
+| Amgen Cambridge host page | amgenscholars.bio.cam.ac.uk (domain doesn't resolve, so the site has probably moved) | Stipend and open date unverified; closing date confirmed via the amgenscholars.com hub. ETH was verified on 4 Dec via browser. |
 | MRC Cognition & Brain Sciences Unit summer placement (Cambridge, neuro) | mrc-cbu.cam.ac.uk/vacancies/summer-placement-scheme | The domain didn't resolve. The 2025 guidelines (via search) said 4 places, 6 weeks, penultimate-year UK/ROI students. |
 | GSK official UK portal | gsk.connectr.co.uk/getahead | GSK rows currently cite third-party adverts. |
 | AstraZeneca 12-month placements (UIPS) | careers.astrazeneca.com/early-talent | The 2027-start adverts appear to have closed in Oct/Nov 2026. |

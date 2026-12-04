@@ -19,7 +19,7 @@ Open Claude Code and say "labtrackr pre-flight". Claude checks each step as you 
 
 ## 4. Google Sheet "labtrackr data" (10 min)
 1. Create a new Google Sheet named **labtrackr data**.
-2. Rename the first tab **Listings**. Then use File → Import → Upload `data/listings.csv in the repo`, and choose "Replace current sheet" with the separator detected automatically.
+2. Rename the first tab **Listings**. Then use File → Import → Upload `data/listings.csv` (from this repo), and choose "Replace current sheet" with the separator detected automatically.
 3. Add a second tab called **Labs** with this header row (the data comes from the 16 Dec PI map):
    `id, pi_name, lab_name, department, institution, fields, research_summary, lab_link, takes_undergrads, last_verified, notes`
 4. Select the date columns (opens, closes, last_verified) and set Format → Number → **Plain text**. This stops Sheets reformatting `2027-02-01`.
