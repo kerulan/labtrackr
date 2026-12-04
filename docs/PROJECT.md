@@ -26,7 +26,8 @@ Data comes from a Google Sheet ("labtrackr data") published as CSV. There are tw
 ## Listings columns
 `id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes`
 - `type`: uni_scheme | society_bursary | international | industry
-- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-molecular, genetics, immunology, ecology-evolution, plant, structural, computational, general
+- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, general
+  - The Labs tags match Imperial Life Sciences' 10 research themes. A filter for "microbiology" should also show `infection-immunity` labs (decide this in the UI).
 - `recurring`: Y | N | rolling
 - Dates use the format YYYY-MM-DD.
 

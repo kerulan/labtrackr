@@ -240,5 +240,7 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
 | `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
 | `docs/README.md` | Index of docs, plus where each one's original lives |
-| `data/` | Launch listings (`listings.csv`, generated) and `build_listings.py` (source of truth until the Google Sheet takes over on 9 Dec). See `data/README.md` |
+| `data/` | Launch listings (`listings.csv`, generated; `build_listings.py` is the source until the Google Sheet takes over) and the Imperial PI list (`labs-imperial-life-sciences.csv`). See `data/README.md` |
+| `tools/` | One-off data-collection scripts (not app code). See `tools/README.md` |
+| `private/` | Gitignored and never committed: contact emails, fit-ranking, outreach notes |
 | `.claude/` | Skills, commands, agents and hooks that make this file work, with their sources and versions. See `.claude/README.md` |
