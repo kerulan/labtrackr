@@ -32,7 +32,7 @@ After the PI-mapping task, copy **public info only** into the `Labs` tab: PI nam
 **Listings (updated 4 Dec after research; see docs/RESEARCH-NOTES.md):** `id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes`
 - `expected` = free text from the official page ("Reopens end of Feb 2027"), which gives the Expected status. `recurring` can be Y, N or rolling (rolling gives the Rolling status). `source_type` shows a third-party badge.
 - Extra status cases: opens past with no closes gives "Open (closing date TBC)"; closes in the future with no opens gives Open or Closing soon.
-- Dates are in `YYYY-MM-DD` format. `fields` is comma-separated (microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, general).
+- Dates are in `YYYY-MM-DD` format. `fields` is comma-separated (microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, physiology-pharmacology, cancer, cardio-respiratory, metabolism-endocrine, general).
 - `type` is one of: uni_scheme | society_bursary | international | industry. `funded` and `recurring` are Y or N.
 - `opens` and `closes` are filled **only when verified for the current cycle**.
 

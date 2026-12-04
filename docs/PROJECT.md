@@ -12,6 +12,8 @@ The app is not scaffolded yet. The build is Thu 17 Dec, following `docs/PLAN.md`
 
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.
+- **Review rule (agreed 4 Dec 2026):** every PR needs the *other* person's approval before merging. Claude's/Miguel's PRs are reviewed by Sam (`s-stevenson2025`); Sam's PRs are reviewed by Miguel (`kerulan`). This approval replaces asking before each commit.
+- Keep PRs small, one change each, so reviews are quick.
 
 ## Stack
 Next.js (App Router, TypeScript) + Tailwind, deployed on Vercel (free Hobby plan, `labtrackr.vercel.app`), public GitHub repo, Vercel Analytics.
@@ -26,7 +28,7 @@ Data comes from a Google Sheet ("labtrackr data") published as CSV. There are tw
 ## Listings columns
 `id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes`
 - `type`: uni_scheme | society_bursary | international | industry
-- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, general
+- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, physiology-pharmacology, cancer, cardio-respiratory, metabolism-endocrine, general
   - The Labs tags match Imperial Life Sciences' 10 research themes. A filter for "microbiology" should also show `infection-immunity` labs (decide this in the UI).
 - `recurring`: Y | N | rolling
 - Dates use the format YYYY-MM-DD.
