@@ -238,5 +238,10 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PLAN.md` | Approved v1 build plan and timeline |
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
-| `docs/reference/trackr/` | How Trackr works and looks, in our own words, for build day. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
-| `data/` | Launch listings (`listings.csv`) and the generator script |
+| `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
+| `docs/README.md` | Index of docs, plus where each one's original lives |
+| `docs/reference/trackr/` | How Trackr works and looks, in our own words, for the build. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
+| `data/` | Launch listings (`listings.csv`, generated; `build_listings.py` is the source until the Google Sheet takes over) and the Imperial PI list (`labs-imperial-life-sciences.csv`). See `data/README.md` |
+| `tools/` | One-off data-collection scripts (not app code). See `tools/README.md` |
+| `private/` | Gitignored and never committed: contact emails, fit-ranking, outreach notes |
+| `.claude/` | Skills, commands, agents and hooks that make this file work, with their sources and versions. See `.claude/README.md` |

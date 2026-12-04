@@ -1,6 +1,6 @@
 # Trackr reference notes
 
-labtrackr is a "Trackr-style" board. These notes describe how Trackr (the-trackr.com) works and looks, so the 17 Dec 2026 build does not have to work it out on the day.
+labtrackr is a "Trackr-style" board. These notes describe how Trackr (the-trackr.com) works and looks, so the build sessions do not have to work it out from scratch.
 
 **Viewed:** 4 Dec 2026, logged out, in an ordinary browser. About a dozen page views, read by hand.
 
@@ -19,6 +19,8 @@ Trackr's terms of use ban copying its content and using it to build a competing 
 ## These notes are a snapshot
 
 Information flows one way: Trackr's site → these notes. Trackr will change; the notes will not update themselves. If a detail matters, look at the live site again before relying on it.
+
+The notes were also written when labtrackr had 25 listings. Its scope has since widened to all fields of biology, so the list will grow. Advice that leans on a short list ("the whole board fits one screen", "no organisation pages needed") gets weaker as it does.
 
 ## Where the screenshots are
 
