@@ -240,6 +240,7 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
 | `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
 | `docs/README.md` | Index of docs, plus where each one's original lives |
+| `docs/reference/trackr/` | How Trackr works and looks, in our own words, for the build. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
 | `data/` | Launch listings (`listings.csv`, generated; `build_listings.py` is the source until the Google Sheet takes over) and the Imperial PI list (`labs-imperial-life-sciences.csv`). See `data/README.md` |
 | `tools/` | One-off data-collection scripts (not app code). See `tools/README.md` |
 | `private/` | Gitignored and never committed: contact emails, fit-ranking, outreach notes |
