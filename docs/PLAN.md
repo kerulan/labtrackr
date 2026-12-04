@@ -3,7 +3,7 @@
 ## Context
 Science internships, bursaries and research placements are scattered across university, society, international, industry and PI lab pages, and many have short once-a-year windows. labtrackr puts them in one Trackr-style board with live status. Miguel is user #1 (UROP, Amgen, bursaries). It also adds CV value on both tracks: a shipped product, a public repo and real users. Decisions come from the 4 Dec kick-off quiz. This is a greenfield project with no existing code.
 
-**Locked decisions:** Imperial bio students first. Micro + neuro/neurotech focus, with general schemes tagged `general`. All 4 types (uni scheme / society bursary / international / industry), plus PI labs on a separate tab. Data lives in a Google Sheet published as CSV, refreshed hourly. Laptop-first clean table UI. Next.js + Tailwind on Vercel, free `labtrackr.vercel.app`, public GitHub repo. Footer reads "Built by Miguel" and links to LinkedIn and GitHub (no Imperial branding). Vercel Analytics.
+**Locked decisions:** Imperial bio students first. **All fields of biology** (widened 4 Dec when Sam joined; was micro + neuro only). Micro and neuro stay Miguel's personal priority. No non-bio subjects (e.g. physics). All 4 types (uni scheme / society bursary / international / industry), plus PI labs on a separate tab. Data lives in a Google Sheet published as CSV, refreshed hourly. Laptop-first clean table UI. Next.js + Tailwind on Vercel, free `labtrackr.vercel.app`, public GitHub repo. Footer reads "Built by Miguel" and links to LinkedIn and GitHub (no Imperial branding). Vercel Analytics.
 
 ---
 
@@ -25,18 +25,19 @@ Miguel does these steps with my guidance, one at a time:
   - GSK, AstraZeneca and Pfizer UK placements
   - 2–3 summer studentships at other UK universities
 
-## Phase B: 16 Dec PI map → `Labs` tab
+## Phase B: PI map → `Labs` tab (starting now; was 16 Dec)
 After the PI-mapping task, copy **public info only** into the `Labs` tab: PI name, lab page, research area and department. The fit-ranking and contact plan stay in Miguel's private notes.
 
 ## Data schema (Sheet columns = CSV headers)
 **Listings (updated 4 Dec after research; see docs/RESEARCH-NOTES.md):** `id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes`
 - `expected` = free text from the official page ("Reopens end of Feb 2027"), which gives the Expected status. `recurring` can be Y, N or rolling (rolling gives the Rolling status). `source_type` shows a third-party badge.
 - Extra status cases: opens past with no closes gives "Open (closing date TBC)"; closes in the future with no opens gives Open or Closing soon.
-- Dates are in `YYYY-MM-DD` format. `fields` is comma-separated (microbiology, neuro, neurotech, biochem, general).
+- Dates are in `YYYY-MM-DD` format. `fields` is comma-separated (microbiology, neuro, neurotech, biochem, cell-molecular, genetics, immunology, ecology-evolution, plant, structural, computational, general).
 - `type` is one of: uni_scheme | society_bursary | international | industry. `funded` and `recurring` are Y or N.
 - `opens` and `closes` are filled **only when verified for the current cycle**.
 
-**Labs:** `id, pi_name, lab_name, department, institution, fields, research_summary, lab_link, takes_undergrads, last_verified, notes`
+**Labs:** `id, pi_name, lab_name, department, section, institution, fields, research_summary, lab_link, takes_undergrads, last_verified, notes`
+- Public data only (from official imperial.ac.uk pages). **Contact emails are never committed.** They live in a gitignored `private/` folder on Miguel's Mac, along with his fit-ranking and outreach notes.
 
 ## Status logic (`lib/status.ts`, pure function, unit-tested)
 `getStatus(listing, today)` runs in this order:
@@ -60,7 +61,12 @@ The default sort groups listings in this order, and sorts by closing date within
 - `lib/status.test.ts` (Vitest), `CLAUDE.md`, `README.md`
 - Sheet CSV URLs live in `.env.local` and in Vercel env vars as `LISTINGS_CSV_URL` and `LABS_CSV_URL`.
 
-## Phase C: 17 Dec session (14:00–18:00)
+## Schedule change (4 Dec 2026)
+Sam (Claude Max) joined as collaborator, so the dates below are **no longer binding**. Work starts now.
+- **Sam:** scaffold → TDD `getStatus` → data layer → board UI (one branch + PR per slice), plus help with the public PI/Labs research.
+- **Miguel:** his own accounts (Vercel, Google Sheet, Google Form), checking blocked sources by hand, reviewing/merging PRs, product decisions. His UROP fit-ranking and cold emails stay private.
+
+## Phase C: build session (originally 17 Dec, 14:00–18:00; time blocks kept as a guide)
 | Time | Step |
 |---|---|
 | 14:00 | `create-next-app` (TS + Tailwind + App Router), git init, `gh repo create labtrackr --public`, connect to Vercel, **deploy the empty site early** |

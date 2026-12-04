@@ -23,7 +23,7 @@ Claude Code setup for this project, shared through git so Miguel and Sam get the
 
 ## Not installed (named in CLAUDE.md, but not available here)
 - `teach`, `visualize`: Sam's own skills, not in any public repo. Sam can add them under `skills/`.
-- `pi` delegation (free Groq model): needs a Groq API key per person. Until then Claude does that checking itself.
+- `pi` delegation (free Groq model): **deliberately off for Miguel** (decided 4 Dec; small savings, extra setup). Sam can keep it on his machine. Without it, Claude does those checks itself.
 - Obsidian rules: refer to Sam's own vault, so they only apply on Sam's machine.
 
 Rule: nothing else goes in this folder. Keep the table above current when skills change.

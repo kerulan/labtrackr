@@ -1,7 +1,7 @@
 # labtrackr: project context (read with CLAUDE.md)
 
 ## What this is
-A Trackr-style board of science internships, bursaries and research placements for UK biology undergraduates (Imperial first). The focus is microbiology and neuro/neurotech, with general schemes tagged `general`. Each listing shows open and close dates and a computed status.
+A Trackr-style board of science internships, bursaries and research placements for UK biology undergraduates (Imperial first). Covers **all fields of biology** (no non-bio subjects); microbiology and neuro/neurotech are Miguel's own priority. Each listing shows open and close dates and a computed status.
 Built by Miguel (owner; first-year BSc Biological Sciences, Imperial) with Sam (collaborator, GitHub `s-stevenson2025`). Miguel is not an experienced programmer, so explain setup steps and don't assume web-dev knowledge.
 
 ## Repo state (4 Dec 2026)
@@ -26,12 +26,13 @@ Data comes from a Google Sheet ("labtrackr data") published as CSV. There are tw
 ## Listings columns
 `id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes`
 - `type`: uni_scheme | society_bursary | international | industry
-- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, general
+- `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-molecular, genetics, immunology, ecology-evolution, plant, structural, computational, general
 - `recurring`: Y | N | rolling
 - Dates use the format YYYY-MM-DD.
 
 ## Labs columns
-`id, pi_name, lab_name, department, institution, fields, research_summary, lab_link, takes_undergrads, last_verified, notes`
+`id, pi_name, lab_name, department, section, institution, fields, research_summary, lab_link, takes_undergrads, last_verified, notes`
+- Public info only. Contact emails, fit-rankings and outreach notes live in the gitignored `private/` folder and are **never committed**.
 
 ## Status logic (`lib/status.ts`, pure function, unit-tested with Vitest)
 Statuses: Closing soon (closes in 7 days or less), Open, Opening soon (opens in 30 days or less), Upcoming, Expected (from `expected` text), Rolling, Dates TBC, Closed.
