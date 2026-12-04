@@ -238,4 +238,7 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PLAN.md` | Approved v1 build plan and timeline |
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
-| `data/` | Launch listings (`listings.csv`) and the generator script |
+| `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
+| `docs/README.md` | Index of docs, plus where each one's original lives |
+| `data/` | Launch listings (`listings.csv`, generated) and `build_listings.py` (source of truth until the Google Sheet takes over on 9 Dec). See `data/README.md` |
+| `.claude/` | Skills, commands, agents and hooks that make this file work, with their sources and versions. See `.claude/README.md` |
