@@ -238,4 +238,5 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PLAN.md` | Approved v1 build plan and timeline |
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
+| `docs/reference/trackr/` | How Trackr works and looks, in our own words, for build day. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
 | `data/` | Launch listings (`listings.csv`) and the generator script |

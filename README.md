@@ -12,6 +12,7 @@ Each listing links to its official page and shows its open and close dates, a li
 | `docs/PLAN.md` | v1 build plan: scope, schema, status logic, timeline |
 | `docs/RESEARCH-NOTES.md` | Sources that still need checking by hand, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
+| `docs/reference/trackr/` | Design notes on how Trackr works, written in our own words |
 
 Stack (planned): Next.js + Tailwind on Vercel. Listings live in a Google Sheet published as CSV.
 
