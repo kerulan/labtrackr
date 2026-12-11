@@ -4,6 +4,7 @@ App logic that isn't a page or a component. One folder per area, and each folder
 
 | Folder | What it does |
 |---|---|
+| `data/` | Loads listings and labs from the Google Sheet (published CSV links in `LISTINGS_CSV_URL` / `LABS_CSV_URL`), checks every row, and falls back to the CSV copies in the repo's `data/` folder if Google is down. Rows that fail a check (no official link, bad date, unknown type...) are left off the site, never shown half-broken. Cached for about an hour. Server-only: client components may import its types, never its functions. |
 | `status/` | Works out a listing's status (Open, Closing soon, Opening soon, Upcoming, Expected, Rolling, Dates TBC, Closed) from its dates and today's date, and the board's default sort order. Rules are in `docs/PROJECT.md`. |
 
 No loose files in this folder: make a new folder instead.

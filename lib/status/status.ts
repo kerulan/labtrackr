@@ -97,3 +97,12 @@ const withinGroupKey = (status: Status): number => {
 
 export const compareByStatus = (a: Status, b: Status): number =>
   GROUP_ORDER.indexOf(a.kind) - GROUP_ORDER.indexOf(b.kind) || withinGroupKey(a) - withinGroupKey(b);
+
+const londonDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export const todayInLondon = (now: Date): string => londonDate.format(now);

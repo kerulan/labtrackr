@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareByStatus, getStatus, type StatusInput } from "./index";
+import { compareByStatus, getStatus, todayInLondon, type StatusInput } from "./index";
 
 const listing = (overrides: Partial<StatusInput> = {}): StatusInput => ({
   opens: "",
@@ -191,5 +191,15 @@ describe("compareByStatus", () => {
       { id: "november", input: listing({ closes: "2026-11-01" }) },
     ];
     expect(sortIds(rows)).toEqual(["november", "october"]);
+  });
+});
+
+describe("todayInLondon", () => {
+  it("gives the London calendar date in winter", () => {
+    expect(todayInLondon(new Date("2026-12-11T23:30:00Z"))).toBe("2026-12-11");
+  });
+
+  it("rolls over at London midnight in summer, an hour before UTC midnight", () => {
+    expect(todayInLondon(new Date("2027-06-30T23:30:00Z"))).toBe("2027-07-01");
   });
 });
