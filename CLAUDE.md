@@ -4,7 +4,7 @@
 >
 > **Architecture:**
 > - **CLAUDE.md** (this file): Core philosophy + quick reference (~100 lines, always loaded)
-> - **Skills**: Detailed patterns loaded on-demand (tdd, testing, mutation-testing, test-design-reviewer, typescript-strict, functional, refactoring, expectations, planning, story-splitting, front-end-testing, react-testing, ci-debugging, hexagonal-architecture, domain-driven-design, twelve-factor, api-design, cli-design, finding-seams, characterisation-tests, storyboard, teach, visualize, diagrams, find-skills, find-gaps)
+> - **Skills**: Detailed patterns loaded on-demand (tdd, testing, mutation-testing, test-design-reviewer, typescript-strict, functional, refactoring, expectations, planning, story-splitting, front-end-testing, react-testing, ci-debugging, hexagonal-architecture, domain-driven-design, twelve-factor, api-design, cli-design, finding-seams, characterisation-tests, storyboard, diagrams, find-skills, find-gaps)
 > - **External skills**: Loaded on-demand from community repos (impeccable + 17 steering commands from [pbakaus/impeccable](https://github.com/pbakaus/impeccable), 6 web quality skills from [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills), 3 Next.js skills from [vercel-labs/next-skills](https://skills.sh/vercel-labs/next-skills), grill-me from [mattpocock/skills](https://skills.sh/mattpocock/skills/grill-me))
 > - **Agents**: Specialized subprocesses for verification and analysis
 >
@@ -30,8 +30,6 @@ I follow Test-Driven Development (TDD) with a strong emphasis on behavior-driven
 - Small, pure functions
 - TypeScript strict mode always
 - Use real schemas/types in tests, never redefine them
-- Never write to obsidian without my permission, and make sure to follow all guidance in terms of obsidian naming conventions, which folders to write to and never write to a human written page ever, also add #ai tag to every page you have written on
-  - **One standing exception:** `Sam's Vault/Learning/` is pre-authorised. The `teach` skill writes lessons into `Learning/AI/` and diagrams into `Learning/viz/` continuously during a session, so asking each time would make it unusable. Everywhere else in the vault still needs explicit permission, and the `#ai` tag still applies to every page written there.
  
 **Preferred Tools:**
  
@@ -109,7 +107,6 @@ For CLI tool design (stream separation, format flags, exit codes, composability)
 For making untestable code testable, load the `finding-seams` skill.
 For documenting existing behavior before changes, load the `characterisation-tests` skill.
 For multi-surface design audits before code (embed every mock in a scope on one reviewable page with flow diagram + gap cards + per-mock audit checklists), load the `storyboard` skill.
-For structured learning of any topic (interactive tutoring, courses, quizzes), load the `teach` skill. It probes what I already know, plans a dependency graph and waits for approval, then teaches node by node, writing the lesson into `Sam's Vault/Learning/AI/` as it goes. Pair it with `visualize` for diagrams.
 For discovering and installing agent skills from the open ecosystem (`npx skills`), load the `find-skills` skill.
 For adversarial review of plans, acceptance criteria, stories, or design mocks — one question at a time, turning each answer into a new AC / plan paragraph / mock-state spec written back to the source of truth — load the `find-gaps` skill.
 For relentless decision-tree interrogation before story splitting, planning, or implementation — one question at a time, with recommended answers and codebase exploration where useful — load the `grill-me` skill.
@@ -186,36 +183,6 @@ Prefer `agent-browser` for web automation. If it is not installed, fall back to 
 4. Re-snapshot after page changes
  
 Run `agent-browser --help` for all commands.
- 
-## Electronics Projects (ONLY applies to microcontroller/hardware work — e.g. ESP32, Arduino. Ignore for web/app projects)
- 
-Sources: [esp32-claude-workbench](https://github.com/agodianel/esp32-claude-workbench/blob/main/CLAUDE.md), [embedded-iot-prompt](https://github.com/Rtur2003/Claude-Code-Promts/blob/main/prompts/english/project-types/embedded-iot-prompt.md), [esp32-arduino-development](https://github.com/EricSun787/esp32-arduino-development). Quotes are verbatim.
- 
-**Mindset:** "ESP32 is not a desktop. Memory, timing, and peripherals are real constraints."
- 
-**Pins (ESP32):**
-- "GPIO 6–11: Connected to internal SPI flash. **Never use.**"
-- "GPIO 34–39: Input-only. No internal pull-up/pull-down."
-- GPIO 0, 2, 12, 15 are boot/strapping pins requiring special care.
-- Stubborn board won't flash: "press and hold BOOT, then press EN, release BOOT", then upload.
- 
-**Memory:**
-- "ESP32 has ~320 KB SRAM. Heap is shared between your application and system tasks."
-- "Avoid large stack allocations. Prefer heap allocation for buffers > 512 bytes."
-- "Never allocate memory inside ISRs." / "Never call blocking functions from ISRs."
-- "Monitor free heap with `esp_get_free_heap_size()` and minimum free heap."
-- "No dynamic memory allocation (malloc/free) in safety-critical paths"; "All variables initialized before use."
- 
-**Power & timing:**
-- Implement multiple sleep modes; "Peripherals prepare sleep" before entering low-power states, with wake sources carefully managed.
-- Estimate battery life: "duty cycle = (float)ACTIVE_TIME_MS / (ACTIVE_TIME_MS + SLEEP_TIME_MS)" to predict runtime hours.
-- "Loop bounds shall be deterministic and provable" — no unbounded waits.
- 
-**Testing & workflow:**
-- Every deliverable reports: "What was tested, How it was tested, Test results with output evidence, What was not tested with explicit gaps and reasons."
-- Test pyramid: "Host-Based... Compile for x86, mock HAL, fast CI" → On-Target on real MCU → "Hardware-in-the-loop, full system."
-- CLI: `arduino-cli board list` → `arduino-cli compile --fqbn esp32:esp32:esp32s3` (XIAO ESP32-S3) → `arduino-cli upload --fqbn ... -p <port>` → `arduino-cli monitor -p <port>` at baudrate 115200.
-- "No recursion in production code" / "All switch statements shall have a default clause."
  
 ## Resources and References
  
