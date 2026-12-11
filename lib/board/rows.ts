@@ -1,4 +1,4 @@
-import type { Listing, ListingType } from "@/lib/data";
+import type { Listing, ListingType, StudyYear } from "@/lib/data";
 import { compareByStatus, getStatus } from "@/lib/status";
 import type { Status, StatusKind } from "@/lib/status";
 import { stageFor } from "./tracker";
@@ -17,6 +17,7 @@ export type Filters = {
   readonly fundedOnly: boolean;
   readonly statusKind: StatusKind | "";
   readonly trackedOnly: boolean;
+  readonly year: StudyYear | null;
 };
 
 export const NO_FILTERS: Filters = {
@@ -26,6 +27,7 @@ export const NO_FILTERS: Filters = {
   fundedOnly: false,
   statusKind: "",
   trackedOnly: false,
+  year: null,
 };
 
 export type SortKey = "title" | "organisation" | "opens" | "closes";
@@ -50,6 +52,9 @@ const matchesSearch = (listing: Listing, search: string): boolean => {
 const matchesField = (listing: Listing, field: string): boolean =>
   field === "" || listing.fields.includes(field) || listing.fields.includes("general");
 
+const matchesYear = (listing: Listing, year: StudyYear | null): boolean =>
+  year === null || listing.years.length === 0 || listing.years.includes(year);
+
 export const filterRows = (
   rows: ReadonlyArray<BoardRow>,
   filters: Filters,
@@ -59,6 +64,7 @@ export const filterRows = (
     ({ listing, status }) =>
       matchesSearch(listing, filters.search) &&
       matchesField(listing, filters.field) &&
+      matchesYear(listing, filters.year) &&
       (filters.type === "" || listing.type === filters.type) &&
       (!filters.fundedOnly || listing.funded === "Y") &&
       (filters.statusKind === "" || status.kind === filters.statusKind) &&
@@ -122,5 +128,5 @@ export const isBandOpen = (band: { readonly kind: StatusKind; readonly filters: 
   const { kind, filters, choice } = band;
   if (choice !== undefined) return choice === "open";
   if (kind !== "closed") return true;
-  return filters.statusKind === kind || filters.trackedOnly || filters.search.trim() !== "";
+  return filters.statusKind === kind || filters.trackedOnly || filters.year !== null || filters.search.trim() !== "";
 };

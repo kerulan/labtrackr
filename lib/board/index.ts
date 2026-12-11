@@ -2,6 +2,7 @@ export {
   LISTING_TYPE_ORDER,
   STATUS_KINDS,
   STATUS_NAMES,
+  STUDY_YEAR_CHOICES,
   countdownLabel,
   fieldLabel,
   formatDayMonth,
@@ -14,6 +15,8 @@ export {
   sourceLabel,
   statusLabel,
   typeLabel,
+  yearFromValue,
+  yearLabel,
 } from "./labels";
 export { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, isLastCycle, moreFromOrganisation, nextSort } from "./rows";
 export type { Band, BandChoice, BoardRow, Filters, Sort, SortKey } from "./rows";

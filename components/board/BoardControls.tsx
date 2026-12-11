@@ -3,10 +3,13 @@ import {
   LISTING_TYPE_ORDER,
   STATUS_KINDS,
   STATUS_NAMES,
+  STUDY_YEAR_CHOICES,
   fieldLabel,
   isListingType,
   isStatusKind,
   typeLabel,
+  yearFromValue,
+  yearLabel,
 } from "@/lib/board";
 import type { Filters } from "@/lib/board";
 
@@ -92,6 +95,24 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           {STATUS_KINDS.map((kind) => (
             <option key={kind} value={kind}>
               {STATUS_NAMES[kind]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-year`} className={labelClass}>
+          Your year
+        </label>
+        <select
+          id={`${id}-year`}
+          value={filters.year === null ? "" : String(filters.year)}
+          onChange={(event) => onChange({ ...filters, year: yearFromValue(event.target.value) })}
+          className={controlClass}
+        >
+          <option value="">Any year</option>
+          {STUDY_YEAR_CHOICES.map((year) => (
+            <option key={year} value={String(year)}>
+              {yearLabel(year)}
             </option>
           ))}
         </select>

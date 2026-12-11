@@ -5,12 +5,12 @@ The listings that labtrackr shows.
 ## Files
 | File | What it is |
 |---|---|
-| `build_listings.py` | **Source of truth (until 9 Dec 2026).** Every listing is written here by hand, with the official link and the date it was checked. |
-| `listings.csv` | **Generated. Don't edit it by hand.** Run `cd data && python3 build_listings.py` to rebuild it from the script. |
+| `listings.csv` | **Backup snapshot of the Google Sheet's Listings tab.** The site falls back to it if the Sheet can't be reached. Refresh it from the Sheet (File → Download → CSV); don't edit it by hand. |
+| `labs-*.csv` | Backup snapshots of the Labs data, used the same way. |
+| `build_listings.py` | **Retired (was the source of truth until 9 Dec 2026).** Don't run it: it predates the `years` column and would wipe it from `listings.csv`. Kept for history only. |
 
 ## Where the data flows
-1. **Now:** edit `build_listings.py`, regenerate `listings.csv`, then commit both together.
-2. **From 9 Dec 2026:** `listings.csv` is imported into the Google Sheet "labtrackr data", and from then on **the Sheet is the source of truth**. The website reads the Sheet's published CSV. This file then becomes a backup snapshot the site falls back to if Google is down. Refresh it from the Sheet (File → Download → CSV) rather than from the script, so the two don't drift apart.
+The Google Sheet "labtrackr data" is the **source of truth**. Edit listings there. The website reads the Sheet's published CSV, which can take a few minutes to show an edit. After big edits, refresh `listings.csv` from the Sheet and commit it, so the backup stays close to the live data.
 
 ## Where it came from
 Researched on 4 Dec 2026 in a Claude Code session, originally saved in `~/Projects/labtrackr-research/` (now retired; see the `MOVED.md` file there). The copies here were checksum-verified as identical when they were moved.

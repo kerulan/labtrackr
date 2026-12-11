@@ -26,6 +26,26 @@ const tagList = trimmed.transform((value) =>
     .filter((tag) => tag !== ""),
 );
 
+export const STUDY_YEARS = [1, 2, 3] as const;
+export type StudyYear = (typeof STUDY_YEARS)[number];
+
+const isStudyYear = (value: number): value is StudyYear => STUDY_YEARS.some((year) => year === value);
+
+const yearTokens = (value: string): ReadonlyArray<string> =>
+  value
+    .split(",")
+    .map((token) => token.trim())
+    .filter((token) => token !== "");
+
+const yearList = z
+  .string()
+  .default("")
+  .pipe(trimmed)
+  .refine((value) => yearTokens(value).every((token) => /^\d$/.test(token) && isStudyYear(Number(token))))
+  .transform((value) =>
+    STUDY_YEARS.filter((year) => yearTokens(value).includes(String(year))),
+  );
+
 export const LISTING_TYPES = ["uni_scheme", "society_bursary", "international", "industry"] as const;
 
 const listingRowSchema = z
@@ -48,6 +68,7 @@ const listingRowSchema = z
     last_verified: date,
     source_type: trimmed,
     notes: trimmed,
+    years: yearList,
   })
   .transform((row) => ({
     id: row.id,
@@ -69,6 +90,7 @@ const listingRowSchema = z
     sourceType: row.source_type,
     thirdParty: row.source_type.toLowerCase().startsWith("third-party"),
     notes: row.notes,
+    years: row.years,
   }));
 
 const labRowSchema = z

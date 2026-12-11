@@ -1,4 +1,4 @@
-import type { Listing, ListingType } from "@/lib/data";
+import type { Listing, ListingType, StudyYear } from "@/lib/data";
 import type { Recurring, Status, StatusKind } from "@/lib/status";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -21,6 +21,15 @@ export const formatShortDate = (isoDate: string): string => {
   const parts = splitDate(isoDate);
   return parts ? `${parts.day} ${parts.month} ${parts.year}` : isoDate;
 };
+
+export const STUDY_YEAR_CHOICES: ReadonlyArray<StudyYear> = [1, 2, 3];
+
+const YEAR_LABELS: Readonly<Record<StudyYear, string>> = { 1: "1st year", 2: "2nd year", 3: "3rd year" };
+
+export const yearLabel = (year: StudyYear): string => YEAR_LABELS[year];
+
+export const yearFromValue = (value: string): StudyYear | null =>
+  STUDY_YEAR_CHOICES.find((year) => String(year) === value) ?? null;
 
 export const STATUS_KINDS: ReadonlyArray<StatusKind> = [
   "closing-soon",
