@@ -9,3 +9,12 @@ out/
 __pycache__/
 .claude/settings.local.json
 private/
+
+# next.js / typescript
+coverage/
+/build
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+.pnp
+.pnp.*
