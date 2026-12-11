@@ -24,6 +24,7 @@ const makeListing = (overrides: Partial<Listing> = {}): Listing => ({
   sourceType: "official",
   thirdParty: false,
   notes: "",
+  years: [],
   ...overrides,
 });
 
@@ -259,6 +260,36 @@ describe("sorting by dates ignores last cycle's dates", () => {
   });
 });
 
+describe("filterRows by year", () => {
+  const yearOne = makeListing({ id: "y1", years: [1] });
+  const yearsTwoThree = makeListing({ id: "y23", years: [2, 3] });
+  const allYears = makeListing({ id: "y123", years: [1, 2, 3] });
+  const notStated = makeListing({ id: "unstated", years: [] });
+  const yearRows = buildRows([yearOne, yearsTwoThree, allYears, notStated], TODAY);
+  const idsFor = (year: 1 | 2 | 3 | null) => ids(filterRows(yearRows, { ...NO_FILTERS, year }, {}));
+
+  it("shows everything when no year is chosen", () => {
+    expect(NO_FILTERS.year).toBeNull();
+    expect(idsFor(null)).toEqual(["y1", "y23", "y123", "unstated"]);
+  });
+
+  it("keeps listings open to the chosen year", () => {
+    expect(idsFor(2)).toContain("y23");
+    expect(idsFor(2)).toContain("y123");
+  });
+
+  it("hides listings that are not open to the chosen year", () => {
+    expect(idsFor(2)).not.toContain("y1");
+    expect(idsFor(1)).not.toContain("y23");
+  });
+
+  it("never hides a listing whose page does not state a year", () => {
+    expect(idsFor(1)).toContain("unstated");
+    expect(idsFor(2)).toContain("unstated");
+    expect(idsFor(3)).toContain("unstated");
+  });
+});
+
 describe("isBandOpen", () => {
   const base = { filters: NO_FILTERS, choice: undefined };
 
@@ -282,6 +313,10 @@ describe("isBandOpen", () => {
   it("unfolds Closed when a search is active, but not for blank spaces", () => {
     expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, search: "gamma" } })).toBe(true);
     expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, search: "  " } })).toBe(false);
+  });
+
+  it("unfolds Closed when a year is chosen", () => {
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, year: 2 } })).toBe(true);
   });
 
   it("lets the user's own click win over the filters", () => {

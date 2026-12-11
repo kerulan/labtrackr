@@ -4,6 +4,8 @@ import { parseLabsCsv, parseListingsCsv } from "./index";
 const LISTING_HEADER =
   "id,title,organisation,type,fields,location,year_of_study,uk_or_intl,funded,funding_amount,opens,closes,expected,recurring,link,last_verified,source_type,notes";
 
+const LISTING_HEADER_WITH_YEARS = `${LISTING_HEADER},years`;
+
 type ListingRow = Record<string, string>;
 
 const listingRow = (overrides: ListingRow = {}): ListingRow => ({
@@ -30,10 +32,12 @@ const listingRow = (overrides: ListingRow = {}): ListingRow => ({
 
 const quote = (value: string) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
 
-const listingsCsv = (...rows: ReadonlyArray<ListingRow>) =>
-  [LISTING_HEADER, ...rows.map((row) => LISTING_HEADER.split(",").map((key) => quote(row[key] ?? "")).join(","))].join(
-    "\n",
-  );
+const csvWith = (header: string, rows: ReadonlyArray<ListingRow>) =>
+  [header, ...rows.map((row) => header.split(",").map((key) => quote(row[key] ?? "")).join(","))].join("\n");
+
+const listingsCsv = (...rows: ReadonlyArray<ListingRow>) => csvWith(LISTING_HEADER, rows);
+
+const listingsCsvWithYears = (...rows: ReadonlyArray<ListingRow>) => csvWith(LISTING_HEADER_WITH_YEARS, rows);
 
 describe("parseListingsCsv", () => {
   it("turns a valid row into a listing", () => {
@@ -60,8 +64,40 @@ describe("parseListingsCsv", () => {
         sourceType: "official",
         thirdParty: false,
         notes: "Members only",
+        years: [],
       },
     ]);
+  });
+
+  describe("years", () => {
+    it("reads a comma-separated list of years of study", () => {
+      const { listings, rejected } = parseListingsCsv(listingsCsvWithYears(listingRow({ years: "2,3" })));
+      expect(rejected).toEqual([]);
+      expect(listings[0]?.years).toEqual([2, 3]);
+    });
+
+    it("tolerates spaces, repeats and order, and keeps the years sorted and unique", () => {
+      const { listings } = parseListingsCsv(listingsCsvWithYears(listingRow({ years: " 3, 1 ,3" })));
+      expect(listings[0]?.years).toEqual([1, 3]);
+    });
+
+    it("treats a blank cell as not stated", () => {
+      const { listings, rejected } = parseListingsCsv(listingsCsvWithYears(listingRow({ years: "" })));
+      expect(rejected).toEqual([]);
+      expect(listings[0]?.years).toEqual([]);
+    });
+
+    it("treats a missing column as not stated instead of rejecting the row", () => {
+      const { listings, rejected } = parseListingsCsv(listingsCsv(listingRow()));
+      expect(rejected).toEqual([]);
+      expect(listings[0]?.years).toEqual([]);
+    });
+
+    it.each([["4"], ["0"], ["first"], ["1,x"], ["1;2"], ["1.5"]])("rejects %j, saying the years column is wrong", (years) => {
+      const { listings, rejected } = parseListingsCsv(listingsCsvWithYears(listingRow({ id: "bad-years", years })));
+      expect(listings).toEqual([]);
+      expect(rejected).toEqual([{ id: "bad-years", columns: ["years"] }]);
+    });
   });
 
   it("flags listings that come from a third-party source", () => {

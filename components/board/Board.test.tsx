@@ -26,6 +26,7 @@ const makeListing = (overrides: Partial<Listing>): Listing => ({
   sourceType: "official",
   thirdParty: false,
   notes: "",
+  years: [],
   ...overrides,
 });
 
@@ -33,6 +34,12 @@ const listings: ReadonlyArray<Listing> = [
   makeListing({ id: "open", title: "Alpha summer scheme", organisation: "Acme Trust", opens: "2026-11-01", closes: "2027-02-10" }),
   makeListing({ id: "other", title: "Beta placement", organisation: "Zed Institute", opens: "2026-11-01", closes: "2027-03-01" }),
   makeListing({ id: "old", title: "Gamma studentship", opens: "2026-09-01", closes: "2026-11-30" }),
+];
+
+const yearListings: ReadonlyArray<Listing> = [
+  makeListing({ id: "first-only", title: "First-year taster", opens: "2026-11-01", closes: "2027-02-10", years: [1] }),
+  makeListing({ id: "second-up", title: "Middle-years studentship", opens: "2026-11-01", closes: "2027-02-10", years: [2, 3] }),
+  makeListing({ id: "unstated", title: "Unstated-year scheme", opens: "2026-11-01", closes: "2027-02-10", years: [] }),
 ];
 
 afterEach(() => {
@@ -52,6 +59,33 @@ describe("Board", () => {
     expect(screen.getByText("Showing 1 of 3")).not.toBeNull();
     expect(screen.getByText("Alpha summer scheme")).not.toBeNull();
     expect(screen.queryByText("Beta placement")).toBeNull();
+  });
+
+  it("hides a year-1-only listing when 2nd year is chosen, but keeps listings that do not state a year", () => {
+    render(<Board listings={yearListings} today={TODAY} />);
+    expect(screen.queryByText(/Based on a 3-year BSc/)).toBeNull();
+    expect(screen.getByText("First-year taster")).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Your year"), { target: { value: "2" } });
+
+    expect(screen.queryByText("First-year taster")).toBeNull();
+    expect(screen.getByText("Middle-years studentship")).not.toBeNull();
+    expect(screen.getByText("Unstated-year scheme")).not.toBeNull();
+    expect(screen.getByText("Showing 2 of 3")).not.toBeNull();
+    expect(
+      screen.getByText("Based on a 3-year BSc. Listings whose page doesn't state a year are still shown."),
+    ).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Your year"), { target: { value: "" } });
+
+    expect(screen.getByText("First-year taster")).not.toBeNull();
+    expect(screen.queryByText(/Based on a 3-year BSc/)).toBeNull();
+  });
+
+  it("offers Any year and the three years in the Your year menu", () => {
+    render(<Board listings={yearListings} today={TODAY} />);
+    const options = Array.from(screen.getByLabelText<HTMLSelectElement>("Your year").options).map((option) => option.text);
+    expect(options).toEqual(["Any year", "1st year", "2nd year", "3rd year"]);
   });
 
   it("starts with the Closed band folded and unfolds it on click", () => {

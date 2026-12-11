@@ -39,6 +39,11 @@ export function Board({ listings, today }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <BoardControls filters={filters} fieldOptions={fieldOptions} onChange={setFilters} />
+      {filters.year === null ? null : (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Based on a 3-year BSc. Listings whose page doesn&apos;t state a year are still shown.
+        </p>
+      )}
       <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
         {`Showing ${shown.length} of ${rows.length}`}
       </p>

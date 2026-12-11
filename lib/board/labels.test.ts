@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compareByStatus } from "@/lib/status";
 import type { Status } from "@/lib/status";
-import { STATUS_KINDS, countdownLabel, formatShortDate, recurringLabel, shortFieldLabel, sourceLabel, statusLabel, typeLabel } from "./labels";
+import { STATUS_KINDS, STUDY_YEAR_CHOICES, countdownLabel, formatShortDate, recurringLabel, shortFieldLabel, sourceLabel, statusLabel, typeLabel, yearFromValue, yearLabel } from "./labels";
 
 describe("formatShortDate", () => {
   it("writes a YYYY-MM-DD string as day, month and year", () => {
@@ -133,5 +133,21 @@ describe("sourceLabel", () => {
     expect(sourceLabel({ sourceType: "third-party (GSK advert on TargetJobs)", thirdParty: true })).toBe(
       "third-party (GSK advert on TargetJobs)",
     );
+  });
+});
+
+describe("year choices", () => {
+  it("offers the three years of a BSc", () => {
+    expect(STUDY_YEAR_CHOICES).toEqual([1, 2, 3]);
+  });
+
+  it("labels each year the way a student says it", () => {
+    expect(STUDY_YEAR_CHOICES.map(yearLabel)).toEqual(["1st year", "2nd year", "3rd year"]);
+  });
+
+  it("turns a menu value back into a year, with blank or unknown meaning any year", () => {
+    expect(yearFromValue("2")).toBe(2);
+    expect(yearFromValue("")).toBeNull();
+    expect(yearFromValue("4")).toBeNull();
   });
 });
