@@ -5,5 +5,8 @@ Screen pieces (React components). One folder per area, and each folder's `index.
 | Folder | What it does |
 |---|---|
 | `board/` | The main table on the home page. `Board` is the one thing pages import: it holds the search/filter/sort state and the fold state of each status band, and is handed `listings` and `today` (a YYYY-MM-DD string) by the server page, so it never reads the clock itself. The other files are its parts (controls, table, status pill, tracker dropdown). `use-tracker.ts` keeps the personal tracker in this browser's `localStorage` under `labtrackr:tracker:v1`; it shows an empty tracker during the server render so the page doesn't mismatch when it loads. Client components: they may import `lib/data` types only, never its functions. |
+| `listing/` | The parts of a listing's own page (`/listing/[id]`): header with breadcrumb and tags, the status card (status, countdown, opens/closes tiles, official-page button, calendar link), the facts block, the "last verified / source / suggest a correction" footer and the "More from this organisation" list. All server components. `StatusCard` is handed `today` by the page, so it never reads the clock. |
+| `labs/` | The Labs page table (`LabsTable`): a search box, a field menu, the "Showing N of M" count and the table itself. Client component that filters in the browser using `lib/labs`; it is handed `labs` by the page and never loads data itself. |
+| `site/` | The header (wordmark, Board / Labs / Suggest a listing nav) and footer, shown on every page. `SiteNav` is the only client part, so it can read the current page to mark it with `aria-current`. Both are light-coloured on purpose. Links come from `lib/site`. |
 
 No loose files in this folder: make a new folder instead.

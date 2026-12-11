@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { LabsTable } from "@/components/labs";
+import { loadLabs } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "Labs · labtrackr",
+};
+
+export default async function LabsPage() {
+  const { labs } = await loadLabs();
+  return (
+    <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Labs</h1>
+      <p className="mb-5 mt-1 text-zinc-600 dark:text-zinc-400">
+        Research groups at Imperial that list public information. Contact details are not shown here: use the lab&apos;s
+        official page.
+      </p>
+      <LabsTable labs={labs} />
+    </main>
+  );
+}
