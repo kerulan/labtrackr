@@ -1,0 +1,121 @@
+import type { ListingType } from "@/lib/data";
+import type { Status, StatusKind } from "@/lib/status";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+const splitDate = (isoDate: string) => {
+  const match = ISO_DATE.exec(isoDate);
+  if (!match) return null;
+  const month = MONTHS[Number(match[2]) - 1];
+  return month ? { year: match[1], month, day: String(Number(match[3])) } : null;
+};
+
+export const formatDayMonth = (isoDate: string): string => {
+  const parts = splitDate(isoDate);
+  return parts ? `${parts.day} ${parts.month}` : isoDate;
+};
+
+export const formatShortDate = (isoDate: string): string => {
+  const parts = splitDate(isoDate);
+  return parts ? `${parts.day} ${parts.month} ${parts.year}` : isoDate;
+};
+
+export const STATUS_KINDS: ReadonlyArray<StatusKind> = [
+  "closing-soon",
+  "open",
+  "opening-soon",
+  "upcoming",
+  "expected",
+  "rolling",
+  "tbc",
+  "closed",
+];
+
+export const isStatusKind = (value: string): value is StatusKind => STATUS_KINDS.some((kind) => kind === value);
+
+export const STATUS_NAMES: Readonly<Record<StatusKind, string>> = {
+  "closing-soon": "Closing soon",
+  open: "Open",
+  "opening-soon": "Opening soon",
+  upcoming: "Upcoming",
+  expected: "Expected",
+  rolling: "Rolling",
+  tbc: "Dates TBC",
+  closed: "Closed",
+};
+
+const daysLeftLabel = (daysLeft: number): string => {
+  if (daysLeft <= 0) return "closes today";
+  return daysLeft === 1 ? "1 day left" : `${daysLeft} days left`;
+};
+
+export const statusLabel = (status: Status): string => {
+  switch (status.kind) {
+    case "closing-soon":
+      return `Closing soon · ${daysLeftLabel(status.daysLeft)}`;
+    case "open":
+      return status.closes ? `Open · closes ${formatDayMonth(status.closes)}` : "Open · closing date TBC";
+    case "opening-soon":
+      return `Opening soon · opens ${formatDayMonth(status.opens)}`;
+    case "upcoming":
+      return `Upcoming · opens ${formatDayMonth(status.opens)}`;
+    case "expected":
+      return `Expected · ${status.text}`;
+    case "rolling":
+      return "Rolling";
+    case "tbc":
+      return "Dates TBC";
+    case "closed":
+      return "Closed";
+  }
+};
+
+export const LISTING_TYPE_ORDER: ReadonlyArray<ListingType> = [
+  "uni_scheme",
+  "society_bursary",
+  "international",
+  "industry",
+];
+
+export const isListingType = (value: string): value is ListingType =>
+  LISTING_TYPE_ORDER.some((type) => type === value);
+
+const TYPE_LABELS: Readonly<Record<ListingType, string>> = {
+  uni_scheme: "University scheme",
+  society_bursary: "Society bursary",
+  international: "International programme",
+  industry: "Industry",
+};
+
+export const typeLabel = (type: ListingType): string => TYPE_LABELS[type];
+
+const KNOWN_FIELD_LABELS: Readonly<Record<string, string>> = {
+  biochem: "Biochemistry",
+  neuro: "Neuroscience",
+  neurotech: "Neurotech",
+  "infection-immunity": "Infection and immunity",
+  "cell-developmental": "Cell and developmental",
+  "engineering-biology": "Engineering biology",
+  "physiology-pharmacology": "Physiology and pharmacology",
+  "cardio-respiratory": "Cardio-respiratory",
+  "metabolism-endocrine": "Metabolism and endocrine",
+};
+
+const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const fieldLabel = (field: string): string =>
+  KNOWN_FIELD_LABELS[field] ?? capitalise(field.replaceAll("-", " "));
+
+export const fundedLabel = (funded: string): string => (funded === "Y" ? "Yes" : funded === "N" ? "No" : funded);
+
+const SHORT_FIELD_LABELS: Readonly<Record<string, string>> = {
+  microbiology: "Microbio",
+  biochem: "Biochem",
+  neuro: "Neuro",
+  neurotech: "Neurotech",
+  general: "General",
+};
+
+export const shortFieldLabel = (field: string): string => SHORT_FIELD_LABELS[field] ?? fieldLabel(field);

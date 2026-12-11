@@ -1,13 +1,26 @@
-import { loadLabs, loadListings } from "@/lib/data";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { Board } from "@/components/board";
+import { loadListings } from "@/lib/data";
+import { todayInLondon } from "@/lib/status";
 
-export default async function Home() {
-  const [{ listings, source }, { labs }] = await Promise.all([loadListings(), loadLabs()]);
+async function LiveBoard() {
+  const { listings } = await loadListings();
+  await connection();
+  return <Board listings={listings} today={todayInLondon(new Date())} />;
+}
+
+export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+    <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6">
       <h1 className="text-2xl font-semibold tracking-tight">labtrackr</h1>
-      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-        {listings.length} opportunities and {labs.length} labs loaded from the {source === "sheet" ? "Google Sheet" : "offline copy"}. The board is being built.
+      <p className="mb-5 mt-1 text-zinc-600 dark:text-zinc-400">
+        Science internships, bursaries and research placements for UK biology undergraduates, with open and close
+        dates taken from each official page.
       </p>
+      <Suspense fallback={<p className="text-zinc-600 dark:text-zinc-400">Loading opportunities…</p>}>
+        <LiveBoard />
+      </Suspense>
     </main>
   );
 }

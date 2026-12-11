@@ -1,0 +1,217 @@
+import { describe, expect, it } from "vitest";
+import type { Listing } from "@/lib/data";
+import { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isLastCycle, nextSort } from "./rows";
+
+const TODAY = "2026-12-11";
+
+const makeListing = (overrides: Partial<Listing> = {}): Listing => ({
+  id: "x",
+  title: "Summer studentship",
+  organisation: "Some Society",
+  type: "society_bursary",
+  fields: ["general"],
+  location: "London",
+  yearOfStudy: "Any year",
+  ukOrIntl: "UK",
+  funded: "Y",
+  fundingAmount: "",
+  opens: "",
+  closes: "",
+  expected: "",
+  recurring: "N",
+  link: "https://example.org/",
+  lastVerified: "2026-12-04",
+  sourceType: "official",
+  thirdParty: false,
+  notes: "",
+  ...overrides,
+});
+
+const closingSoon = makeListing({ id: "closing", title: "Zeta bursary", opens: "2026-11-01", closes: "2026-12-14" });
+const openLate = makeListing({ id: "open-late", title: "Alpha scheme", organisation: "Zed Trust", opens: "2026-11-01", closes: "2027-03-01" });
+const openEarly = makeListing({ id: "open-early", title: "Mid scheme", organisation: "Acme Lab", opens: "2026-11-01", closes: "2027-02-01" });
+const openNoClose = makeListing({ id: "open-noclose", title: "Beta placement", opens: "2026-12-01" });
+const upcoming = makeListing({ id: "upcoming", title: "Gamma award", opens: "2027-03-19" });
+const expected = makeListing({ id: "expected", title: "Delta award", expected: "Reopens Spring 2027", recurring: "Y" });
+const tbc = makeListing({ id: "tbc", title: "Epsilon award" });
+const closed = makeListing({ id: "closed", title: "Eta award", opens: "2026-09-01", closes: "2026-11-30" });
+
+const all = [tbc, closed, upcoming, openLate, expected, closingSoon, openNoClose, openEarly];
+const rows = buildRows(all, TODAY);
+const ids = (list: ReadonlyArray<{ readonly listing: Listing }>) => list.map((row) => row.listing.id);
+
+describe("buildRows", () => {
+  it("attaches each listing's status for the given day", () => {
+    expect(rows.find((row) => row.listing.id === "closing")?.status.kind).toBe("closing-soon");
+    expect(rows.find((row) => row.listing.id === "closed")?.status.kind).toBe("closed");
+  });
+});
+
+describe("arrangeRows by default", () => {
+  const bands = arrangeRows(rows, null);
+
+  it("groups rows into status bands in board order", () => {
+    expect(bands.map((band) => band.kind)).toEqual(["closing-soon", "open", "upcoming", "expected", "tbc", "closed"]);
+  });
+
+  it("orders rows inside a band by closing date, with no closing date last", () => {
+    const open = bands.find((band) => band.kind === "open");
+    expect(ids(open?.rows ?? [])).toEqual(["open-early", "open-late", "open-noclose"]);
+  });
+
+  it("leaves out bands with no rows", () => {
+    expect(arrangeRows([], null)).toEqual([]);
+  });
+});
+
+describe("arrangeRows with a column sort", () => {
+  it("gives one flat list with no status bands", () => {
+    const bands = arrangeRows(rows, { key: "title", direction: "asc" });
+    expect(bands).toHaveLength(1);
+    expect(bands[0]?.kind).toBeNull();
+  });
+
+  it("sorts titles A to Z and Z to A, ignoring case", () => {
+    const lower = makeListing({ id: "lower", title: "alpha lowercase" });
+    const withLower = buildRows([...all, lower], TODAY);
+    const asc = arrangeRows(withLower, { key: "title", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc).slice(0, 3)).toEqual(["lower", "open-late", "open-noclose"]);
+    const desc = arrangeRows(rows, { key: "title", direction: "desc" })[0]?.rows ?? [];
+    expect(ids(desc)[0]).toBe("closing");
+  });
+
+  it("sorts by organisation", () => {
+    const asc = arrangeRows(rows, { key: "organisation", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc)[0]).toBe("open-early");
+    expect(ids(asc).at(-1)).toBe("open-late");
+  });
+
+  it("sorts by closing date and puts blank dates last either way round", () => {
+    const asc = arrangeRows(rows, { key: "closes", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc).slice(0, 4)).toEqual(["closed", "closing", "open-early", "open-late"]);
+    const desc = arrangeRows(rows, { key: "closes", direction: "desc" })[0]?.rows ?? [];
+    expect(ids(desc).slice(0, 4)).toEqual(["open-late", "open-early", "closing", "closed"]);
+    expect(ids(desc).slice(4).sort()).toEqual(["expected", "open-noclose", "tbc", "upcoming"]);
+  });
+
+  it("sorts by opening date", () => {
+    const asc = arrangeRows(rows, { key: "opens", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc).slice(0, 6)).toEqual(["closed", "closing", "open-early", "open-late", "open-noclose", "upcoming"]);
+  });
+
+  it("keeps equal rows in board order", () => {
+    const asc = arrangeRows(rows, { key: "closes", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc).slice(4)).toEqual(["open-noclose", "upcoming", "expected", "tbc"]);
+  });
+});
+
+describe("nextSort", () => {
+  it("goes ascending, then descending, then back to the default order", () => {
+    const first = nextSort(null, "closes");
+    expect(first).toEqual({ key: "closes", direction: "asc" });
+    const second = nextSort(first, "closes");
+    expect(second).toEqual({ key: "closes", direction: "desc" });
+    expect(nextSort(second, "closes")).toBeNull();
+  });
+
+  it("starts a different column ascending", () => {
+    expect(nextSort({ key: "closes", direction: "desc" }, "title")).toEqual({ key: "title", direction: "asc" });
+  });
+});
+
+describe("filterRows", () => {
+  const keep = (filters: Partial<typeof NO_FILTERS>, tracker = {}) =>
+    ids(filterRows(rows, { ...NO_FILTERS, ...filters }, tracker)).sort();
+
+  it("keeps everything when no filter is set", () => {
+    expect(keep({})).toHaveLength(all.length);
+  });
+
+  it("searches title and organisation, ignoring case and surrounding spaces", () => {
+    expect(keep({ search: "  ALPHA " })).toEqual(["open-late"]);
+    expect(keep({ search: "acme" })).toEqual(["open-early"]);
+  });
+
+  it("does not search the notes", () => {
+    const withNotes = buildRows([makeListing({ id: "n", notes: "secret phrase" })], TODAY);
+    expect(filterRows(withNotes, { ...NO_FILTERS, search: "secret" }, {})).toEqual([]);
+  });
+
+  it("filters by field, and a general listing matches every field", () => {
+    const micro = makeListing({ id: "micro", fields: ["microbiology"] });
+    const neuro = makeListing({ id: "neuro", fields: ["neuro", "neurotech"] });
+    const general = makeListing({ id: "general", fields: ["general"] });
+    const fieldRows = buildRows([micro, neuro, general], TODAY);
+    const result = filterRows(fieldRows, { ...NO_FILTERS, field: "microbiology" }, {});
+    expect(ids(result)).toEqual(["micro", "general"]);
+  });
+
+  it("filters by type", () => {
+    const industry = makeListing({ id: "ind", type: "industry" });
+    const typed = buildRows([industry, closingSoon], TODAY);
+    expect(ids(filterRows(typed, { ...NO_FILTERS, type: "industry" }, {}))).toEqual(["ind"]);
+  });
+
+  it("filters funded-only to listings marked Y", () => {
+    const varies = makeListing({ id: "varies", funded: "Varies" });
+    const funded = buildRows([varies, closingSoon], TODAY);
+    expect(ids(filterRows(funded, { ...NO_FILTERS, fundedOnly: true }, {}))).toEqual(["closing"]);
+  });
+
+  it("filters by status kind", () => {
+    expect(keep({ statusKind: "closed" })).toEqual(["closed"]);
+    expect(keep({ statusKind: "open" })).toEqual(["open-early", "open-late", "open-noclose"]);
+  });
+
+  it("filters to tracked listings only", () => {
+    expect(keep({ trackedOnly: true }, { tbc: "applied", "not-a-listing": "offer" })).toEqual(["tbc"]);
+  });
+
+  it("combines filters", () => {
+    expect(keep({ statusKind: "open", search: "scheme" })).toEqual(["open-early", "open-late"]);
+  });
+});
+
+describe("fieldsIn", () => {
+  it("lists each field once, in A to Z order, without the catch-all general tag", () => {
+    const listings = [
+      makeListing({ id: "a", fields: ["neuro", "general"] }),
+      makeListing({ id: "b", fields: ["microbiology", "neuro"] }),
+      makeListing({ id: "c", fields: ["biochem"] }),
+    ];
+    expect(fieldsIn(listings)).toEqual(["biochem", "microbiology", "neuro"]);
+  });
+});
+
+describe("isLastCycle", () => {
+  const statusOf = (overrides: Partial<Listing>) => {
+    const listing = makeListing(overrides);
+    return { status: buildRows([listing], TODAY)[0]?.status, closes: listing.closes };
+  };
+  const check = (overrides: Partial<Listing>) => {
+    const { status, closes } = statusOf(overrides);
+    return status ? isLastCycle(status, closes, TODAY) : null;
+  };
+
+  it("is true when the closing date has passed and the row shows Dates TBC", () => {
+    expect(check({ recurring: "Y", opens: "2026-10-15", closes: "2026-11-30" })).toBe(true);
+  });
+
+  it("is true when the closing date has passed and the row shows Expected", () => {
+    expect(check({ recurring: "Y", opens: "2026-10-15", closes: "2026-11-30", expected: "Reopens Spring 2027" })).toBe(true);
+  });
+
+  it("is false for a row that is simply Closed, because its dates were this cycle's", () => {
+    expect(check({ recurring: "N", opens: "2026-10-15", closes: "2026-11-30" })).toBe(false);
+  });
+
+  it("is false for open and closing-soon rows", () => {
+    expect(check({ opens: "2026-11-01", closes: "2027-02-10" })).toBe(false);
+    expect(check({ opens: "2026-11-01", closes: "2026-12-14" })).toBe(false);
+  });
+
+  it("is false when there is no closing date or it is still ahead", () => {
+    expect(check({ recurring: "Y", expected: "Reopens Spring 2027" })).toBe(false);
+    expect(check({ recurring: "Y", closes: "2026-12-11" })).toBe(false);
+  });
+});
