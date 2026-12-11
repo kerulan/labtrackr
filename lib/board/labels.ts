@@ -1,5 +1,5 @@
-import type { ListingType } from "@/lib/data";
-import type { Status, StatusKind } from "@/lib/status";
+import type { Listing, ListingType } from "@/lib/data";
+import type { Recurring, Status, StatusKind } from "@/lib/status";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -46,10 +46,41 @@ export const STATUS_NAMES: Readonly<Record<StatusKind, string>> = {
   closed: "Closed",
 };
 
+const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 const daysLeftLabel = (daysLeft: number): string => {
   if (daysLeft <= 0) return "closes today";
   return daysLeft === 1 ? "1 day left" : `${daysLeft} days left`;
 };
+
+const daysUntilLabel = (daysUntil: number): string =>
+  daysUntil === 1 ? "Opens in 1 day" : `Opens in ${daysUntil} days`;
+
+export const countdownLabel = (status: Status): string | null => {
+  switch (status.kind) {
+    case "closing-soon":
+      return capitalise(daysLeftLabel(status.daysLeft));
+    case "open":
+      return status.daysLeft === null ? "Closing date TBC" : capitalise(daysLeftLabel(status.daysLeft));
+    case "opening-soon":
+    case "upcoming":
+      return daysUntilLabel(status.daysUntil);
+    case "closed":
+      return `Closed on ${formatShortDate(status.closes)}`;
+    case "expected":
+    case "rolling":
+    case "tbc":
+      return null;
+  }
+};
+
+const RECURRING_LABELS: Readonly<Record<Recurring, string>> = {
+  Y: "Runs every year",
+  N: "One-off",
+  rolling: "Rolling, no fixed deadline",
+};
+
+export const recurringLabel = (recurring: Recurring): string => RECURRING_LABELS[recurring];
 
 export const statusLabel = (status: Status): string => {
   switch (status.kind) {
@@ -103,8 +134,6 @@ const KNOWN_FIELD_LABELS: Readonly<Record<string, string>> = {
   "metabolism-endocrine": "Metabolism and endocrine",
 };
 
-const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-
 export const fieldLabel = (field: string): string =>
   KNOWN_FIELD_LABELS[field] ?? capitalise(field.replaceAll("-", " "));
 
@@ -119,3 +148,9 @@ const SHORT_FIELD_LABELS: Readonly<Record<string, string>> = {
 };
 
 export const shortFieldLabel = (field: string): string => SHORT_FIELD_LABELS[field] ?? fieldLabel(field);
+
+export const sourceLabel = ({ sourceType, thirdParty }: Pick<Listing, "sourceType" | "thirdParty">): string => {
+  if (thirdParty) return sourceType;
+  const detail = sourceType.replace(/^official/i, "").trim();
+  return detail === "" ? "official page" : `official page ${detail}`;
+};

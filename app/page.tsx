@@ -16,7 +16,7 @@ export default function Home() {
       <h1 className="text-2xl font-semibold tracking-tight">labtrackr</h1>
       <p className="mb-5 mt-1 text-zinc-600 dark:text-zinc-400">
         Science internships, bursaries and research placements for UK biology undergraduates, with open and close
-        dates taken from each official page.
+        dates checked against each listing&apos;s source page.
       </p>
       <Suspense fallback={<p className="text-zinc-600 dark:text-zinc-400">Loading opportunities…</p>}>
         <LiveBoard />

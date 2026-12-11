@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Listing } from "@/lib/data";
-import { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isLastCycle, nextSort } from "./rows";
+import { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, isLastCycle, moreFromOrganisation, nextSort } from "./rows";
 
 const TODAY = "2026-12-11";
 
@@ -213,5 +213,81 @@ describe("isLastCycle", () => {
   it("is false when there is no closing date or it is still ahead", () => {
     expect(check({ recurring: "Y", expected: "Reopens Spring 2027" })).toBe(false);
     expect(check({ recurring: "Y", closes: "2026-12-11" })).toBe(false);
+  });
+});
+
+describe("moreFromOrganisation", () => {
+  const imperialA = makeListing({ id: "imp-a", organisation: "Imperial College London", title: "Beta scheme" });
+  const imperialB = makeListing({ id: "imp-b", organisation: "Imperial College London", title: "Alpha scheme" });
+  const imperialC = makeListing({ id: "imp-c", organisation: "imperial college london ", title: "Gamma scheme" });
+  const other = makeListing({ id: "gsk", organisation: "GSK" });
+  const everything = [imperialA, other, imperialB, imperialC];
+
+  it("lists the other listings from the same organisation, by title, without the listing itself", () => {
+    expect(moreFromOrganisation(everything, imperialA).map((listing) => listing.id)).toEqual(["imp-b", "imp-c"]);
+  });
+
+  it("is empty when the organisation has no other listing", () => {
+    expect(moreFromOrganisation(everything, other)).toEqual([]);
+  });
+});
+
+describe("sorting by dates ignores last cycle's dates", () => {
+  const stale = makeListing({ id: "stale", title: "Stale", recurring: "Y", opens: "2026-01-05", closes: "2026-02-01" });
+  const current = makeListing({ id: "current", title: "Current", opens: "2026-11-20", closes: "2027-05-01" });
+  const staleRows = buildRows([stale, current], TODAY);
+
+  it("sorts a last-cycle closing date as blank, so it comes last ascending", () => {
+    const asc = arrangeRows(staleRows, { key: "closes", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc)).toEqual(["current", "stale"]);
+  });
+
+  it("still puts it last when sorting descending", () => {
+    const desc = arrangeRows(staleRows, { key: "closes", direction: "desc" })[0]?.rows ?? [];
+    expect(ids(desc)).toEqual(["current", "stale"]);
+  });
+
+  it("does the same when sorting by opening date", () => {
+    const asc = arrangeRows(staleRows, { key: "opens", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc)).toEqual(["current", "stale"]);
+  });
+
+  it("still sorts the dates of a plain Closed row", () => {
+    const old = makeListing({ id: "old", opens: "2026-01-05", closes: "2026-02-01" });
+    const asc = arrangeRows(buildRows([current, old], TODAY), { key: "closes", direction: "asc" })[0]?.rows ?? [];
+    expect(ids(asc)).toEqual(["old", "current"]);
+  });
+});
+
+describe("isBandOpen", () => {
+  const base = { filters: NO_FILTERS, choice: undefined };
+
+  it("starts every band unfolded except Closed", () => {
+    expect(isBandOpen({ ...base, kind: "open" })).toBe(true);
+    expect(isBandOpen({ ...base, kind: "closed" })).toBe(false);
+  });
+
+  it("unfolds Closed when the status filter is Closed", () => {
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, statusKind: "closed" } })).toBe(true);
+  });
+
+  it("keeps Closed folded when the status filter is another status", () => {
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, statusKind: "open" } })).toBe(false);
+  });
+
+  it("unfolds Closed when My tracker only is on", () => {
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, trackedOnly: true } })).toBe(true);
+  });
+
+  it("unfolds Closed when a search is active, but not for blank spaces", () => {
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, search: "gamma" } })).toBe(true);
+    expect(isBandOpen({ ...base, kind: "closed", filters: { ...NO_FILTERS, search: "  " } })).toBe(false);
+  });
+
+  it("lets the user's own click win over the filters", () => {
+    const searching = { ...NO_FILTERS, search: "gamma" };
+    expect(isBandOpen({ kind: "closed", filters: searching, choice: "folded" })).toBe(false);
+    expect(isBandOpen({ kind: "closed", filters: NO_FILTERS, choice: "open" })).toBe(true);
+    expect(isBandOpen({ kind: "open", filters: NO_FILTERS, choice: "folded" })).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Listing } from "@/lib/data";
 import { Board } from "./Board";
@@ -37,6 +37,7 @@ const listings: ReadonlyArray<Listing> = [
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   window.localStorage.clear();
 });
 
@@ -103,5 +104,48 @@ describe("Board", () => {
     const cell = markers[1]?.closest("td");
     expect(cell?.getAttribute("title")).toBe("Last cycle's date, not confirmed for this year");
     expect(cell?.textContent).toContain("30 Nov 2026");
+  });
+
+  it("shows the Closed band unfolded when the status filter is Closed", () => {
+    render(<Board listings={listings} today={TODAY} />);
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "closed" } });
+
+    expect(screen.getByText("Gamma studentship")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Closed · 1" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("shows a tracked closed listing when My tracker only is on, and lets a click fold it again", () => {
+    render(<Board listings={listings} today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: "Closed · 1" }));
+    fireEvent.change(screen.getByLabelText("My status for Gamma studentship"), { target: { value: "interested" } });
+    fireEvent.click(screen.getByRole("button", { name: "Closed · 1" }));
+    expect(screen.queryByText("Gamma studentship")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("My tracker only"));
+    expect(screen.queryByText("Gamma studentship")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Closed · 1" }));
+    expect(screen.getByText("Gamma studentship")).not.toBeNull();
+  });
+
+  it("unfolds Closed while searching for a closed listing", () => {
+    render(<Board listings={listings} today={TODAY} />);
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "gamma" } });
+    expect(screen.getByText("Gamma studentship")).not.toBeNull();
+  });
+
+  it("tells the user when the tracker can't be saved, and clears the message once a save works", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    render(<Board listings={listings} today={TODAY} />);
+    expect(screen.queryByText(/Couldn't save your tracker/)).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+    const message = screen.getByText("Couldn't save your tracker in this browser (storage is blocked or full).");
+    expect(message.getAttribute("role")).toBe("status");
+
+    setItem.mockRestore();
+    fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+    expect(screen.queryByText(/Couldn't save your tracker/)).toBeNull();
   });
 });

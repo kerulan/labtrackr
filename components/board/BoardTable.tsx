@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STATUS_NAMES, formatShortDate, fundedLabel, isLastCycle, shortFieldLabel, stageFor } from "@/lib/board";
+import { STATUS_NAMES, formatShortDate, fundedLabel, shortFieldLabel, stageFor } from "@/lib/board";
 import type { Band, BoardRow, Sort, SortKey, Stage, Tracker } from "@/lib/board";
 import type { StatusKind } from "@/lib/status";
 import { StatusPill } from "./StatusPill";
@@ -10,7 +10,6 @@ type Props = {
   readonly folded: ReadonlySet<StatusKind>;
   readonly sort: Sort;
   readonly tracker: Tracker;
-  readonly today: string;
   readonly onSort: (key: SortKey) => void;
   readonly onToggleBand: (kind: StatusKind) => void;
   readonly onChangeStage: (id: string, stage: Stage | null) => void;
@@ -82,12 +81,11 @@ function DateCell({ isoDate, lastCycle }: { readonly isoDate: string; readonly l
 function ListingRow(props: {
   readonly row: BoardRow;
   readonly tracker: Tracker;
-  readonly today: string;
   readonly onChangeStage: (id: string, stage: Stage | null) => void;
 }) {
-  const { row, tracker, today, onChangeStage } = props;
+  const { row, tracker, onChangeStage } = props;
   const { listing, status } = row;
-  const lastCycle = isLastCycle(status, listing.closes, today);
+  const lastCycle = row.lastCycle;
   return (
     <tr className="border-t border-zinc-200 odd:bg-white even:bg-zinc-50 dark:border-zinc-800 dark:odd:bg-zinc-950 dark:even:bg-zinc-900">
       <td className={cell}>
@@ -169,7 +167,7 @@ function BandRow(props: {
   );
 }
 
-export function BoardTable({ bands, folded, sort, tracker, today, onSort, onToggleBand, onChangeStage }: Props) {
+export function BoardTable({ bands, folded, sort, tracker, onSort, onToggleBand, onChangeStage }: Props) {
   return (
     <div
       role="region"
@@ -233,7 +231,7 @@ export function BoardTable({ bands, folded, sort, tracker, today, onSort, onTogg
                 {isFolded
                   ? null
                   : band.rows.map((row) => (
-                      <ListingRow key={row.listing.id} row={row} tracker={tracker} today={today} onChangeStage={onChangeStage} />
+                      <ListingRow key={row.listing.id} row={row} tracker={tracker} onChangeStage={onChangeStage} />
                     ))}
               </tbody>
             );

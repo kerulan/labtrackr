@@ -4,7 +4,11 @@ import type { Status, StatusKind } from "@/lib/status";
 import { stageFor } from "./tracker";
 import type { Tracker } from "./tracker";
 
-export type BoardRow = { readonly listing: Listing; readonly status: Status };
+export type BoardRow = {
+  readonly listing: Listing;
+  readonly status: Status;
+  readonly lastCycle: boolean;
+};
 
 export type Filters = {
   readonly search: string;
@@ -29,8 +33,14 @@ export type Sort = { readonly key: SortKey; readonly direction: "asc" | "desc" }
 
 export type Band = { readonly kind: StatusKind | null; readonly rows: ReadonlyArray<BoardRow> };
 
+export const isLastCycle = (status: Status, closes: string, today: string): boolean =>
+  (status.kind === "expected" || status.kind === "tbc") && closes !== "" && closes < today;
+
 export const buildRows = (listings: ReadonlyArray<Listing>, today: string): ReadonlyArray<BoardRow> =>
-  listings.map((listing) => ({ listing, status: getStatus(listing, today) }));
+  listings.map((listing) => {
+    const status = getStatus(listing, today);
+    return { listing, status, lastCycle: isLastCycle(status, listing.closes, today) };
+  });
 
 const matchesSearch = (listing: Listing, search: string): boolean => {
   const needle = search.trim().toLowerCase();
@@ -66,7 +76,7 @@ const groupByStatus = (sorted: ReadonlyArray<BoardRow>): ReadonlyArray<Band> =>
   }, []);
 
 const textOf = (row: BoardRow, key: "title" | "organisation"): string => row.listing[key];
-const dateOf = (row: BoardRow, key: "opens" | "closes"): string => row.listing[key];
+const dateOf = (row: BoardRow, key: "opens" | "closes"): string => (row.lastCycle ? "" : row.listing[key]);
 
 const compareBy = (key: SortKey, directionSign: 1 | -1) => (a: BoardRow, b: BoardRow): number => {
   if (key === "title" || key === "organisation") {
@@ -96,5 +106,21 @@ export const nextSort = (current: Sort, key: SortKey): Sort => {
 export const fieldsIn = (listings: ReadonlyArray<Listing>): ReadonlyArray<string> =>
   [...new Set(listings.flatMap((listing) => listing.fields))].filter((field) => field !== "general").sort();
 
-export const isLastCycle = (status: Status, closes: string, today: string): boolean =>
-  (status.kind === "expected" || status.kind === "tbc") && closes !== "" && closes < today;
+const sameOrganisation = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export const moreFromOrganisation = (
+  listings: ReadonlyArray<Listing>,
+  listing: Listing,
+): ReadonlyArray<Listing> =>
+  listings
+    .filter((other) => other.id !== listing.id && sameOrganisation(other.organisation, listing.organisation))
+    .toSorted((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
+
+export type BandChoice = "open" | "folded" | undefined;
+
+export const isBandOpen = (band: { readonly kind: StatusKind; readonly filters: Filters; readonly choice: BandChoice }): boolean => {
+  const { kind, filters, choice } = band;
+  if (choice !== undefined) return choice === "open";
+  if (kind !== "closed") return true;
+  return filters.statusKind === kind || filters.trackedOnly || filters.search.trim() !== "";
+};

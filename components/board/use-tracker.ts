@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { parseTracker, serialiseTracker, setStage } from "@/lib/board";
 import type { Stage, Tracker } from "@/lib/board";
 
@@ -25,11 +25,12 @@ const readSaved = (): string | null => {
   }
 };
 
-const writeSaved = (value: string): void => {
+const writeSaved = (value: string): boolean => {
   try {
     window.localStorage.setItem(TRACKER_STORAGE_KEY, value);
+    return true;
   } catch {
-    return;
+    return false;
   }
 };
 
@@ -38,12 +39,14 @@ const readOnServer = (): string | null => null;
 export const useTracker = (): {
   readonly tracker: Tracker;
   readonly changeStage: (id: string, stage: Stage | null) => void;
+  readonly saveFailed: boolean;
 } => {
+  const [saveFailed, setSaveFailed] = useState(false);
   const saved = useSyncExternalStore(subscribe, readSaved, readOnServer);
   const tracker = useMemo(() => parseTracker(saved), [saved]);
   const changeStage = useCallback((id: string, stage: Stage | null) => {
-    writeSaved(serialiseTracker(setStage(parseTracker(readSaved()), id, stage)));
+    setSaveFailed(!writeSaved(serialiseTracker(setStage(parseTracker(readSaved()), id, stage))));
     listeners.forEach((notify) => notify());
   }, []);
-  return { tracker, changeStage };
+  return { tracker, changeStage, saveFailed };
 };
