@@ -32,14 +32,15 @@ function SortableHeader(props: {
   readonly sort: Sort;
   readonly align: "left" | "center";
   readonly onSort: (key: SortKey) => void;
+  readonly className?: string;
 }) {
-  const { label, sortKey, sort, align, onSort } = props;
+  const { label, sortKey, sort, align, onSort, className } = props;
   const arrow = sort === null || sort.key !== sortKey ? "↕" : sort.direction === "asc" ? "↑" : "↓";
   return (
     <th
       scope="col"
       aria-sort={ariaSortFor(sort, sortKey)}
-      className={`${headCell} ${align === "center" ? "text-center" : "text-left"}`}
+      className={`${headCell} ${align === "center" ? "text-center" : "text-left"} ${className ?? ""}`}
     >
       <button
         type="button"
@@ -95,12 +96,12 @@ function ListingRow(props: {
           onChange={(stage) => onChangeStage(listing.id, stage)}
         />
       </td>
-      <td className={`${cell} text-left`}>
+      <td className={`${cell} ${wideOnly} text-left`}>
         <div className="line-clamp-2 leading-tight" title={listing.organisation}>
           {listing.organisation}
         </div>
       </td>
-      <td className={`${cell} text-left`}>
+      <td className={`${cell} sticky left-0 z-10 bg-inherit text-left md:static`}>
         <div className="line-clamp-2 leading-tight" title={listing.title}>
           <Link
             href={`/listing/${listing.id}`}
@@ -117,6 +118,9 @@ function ListingRow(props: {
               third-party source
             </span>
           ) : null}
+        </div>
+        <div className="truncate text-xs leading-tight text-zinc-600 md:hidden dark:text-zinc-400" title={listing.organisation}>
+          {listing.organisation}
         </div>
       </td>
       <td className={`${cell} text-center`}>
@@ -175,11 +179,11 @@ export function BoardTable({ bands, folded, sort, tracker, onSort, onToggleBand,
       tabIndex={0}
       className="overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
     >
-      <table className="w-full min-w-[66rem] table-fixed border-collapse text-[13px] md:min-w-[80rem]">
+      <table className="w-full min-w-[50rem] table-fixed border-collapse text-[13px] md:min-w-[80rem]">
         <colgroup>
           <col className="w-[7rem]" />
-          <col className="w-[15.5rem]" />
-          <col />
+          <col className="hidden w-[15.5rem] md:table-column" />
+          <col className="w-[13rem] md:w-auto" />
           <col className="w-[13.5rem]" />
           <col className="w-[5.75rem]" />
           <col className="w-[5.75rem]" />
@@ -193,8 +197,22 @@ export function BoardTable({ bands, folded, sort, tracker, onSort, onToggleBand,
             <th scope="col" className={`${headCell} text-left`}>
               My status
             </th>
-            <SortableHeader label="Organisation" sortKey="organisation" sort={sort} align="left" onSort={onSort} />
-            <SortableHeader label="Opportunity" sortKey="title" sort={sort} align="left" onSort={onSort} />
+            <SortableHeader
+              label="Organisation"
+              sortKey="organisation"
+              sort={sort}
+              align="left"
+              onSort={onSort}
+              className={wideOnly}
+            />
+            <SortableHeader
+              label="Opportunity"
+              sortKey="title"
+              sort={sort}
+              align="left"
+              onSort={onSort}
+              className="sticky left-0 z-10 bg-zinc-900 md:static dark:bg-black"
+            />
             <th scope="col" className={`${headCell} text-center`}>
               Status
             </th>
