@@ -5,12 +5,18 @@ A Trackr-style board of science internships, bursaries and research placements f
 Built by Miguel (owner; first-year BSc Biological Sciences, Imperial) with Sam (collaborator, GitHub `s-stevenson2025`). Miguel is not an experienced programmer, so explain setup steps and don't assume web-dev knowledge.
 
 ## Repo state (11 Dec 2026)
-The Next.js app is scaffolded (Next 16 with Cache Components, Tailwind 4, Vitest). Build day moved to Sun 13 Dec; building started 11 Dec.
-- `app/`: the website's pages (Next.js App Router)
-- `data/`: launch listings and the Imperial PI lists. The Google Sheet "labtrackr data" is now the source of truth; these CSVs are the offline fallback.
-- `docs/`: plan, research notes (unverified sources, gaps), and the setup guide
-- Next 16 differs from older Next.js: read `node_modules/next/dist/docs/` before writing app code (see `AGENTS.md`). Data caching uses `'use cache'` + `cacheLife`, not `fetch(..., { next: { revalidate } })`.
+v1 is built and merged to `main` (PRs #5–#8): board, listing detail pages, `.ics` download, Labs tab, header/footer, Vercel Analytics. Not deployed yet: see `docs/DEPLOY.md`.
+- `app/`: pages (Next.js 16 App Router). `components/`: UI by area. `lib/`: logic by area (see `lib/README.md`).
+- `data/`: launch listings and the Imperial PI lists. The Google Sheet "labtrackr data" is the source of truth; these CSVs are the offline fallback the site uses if the Sheet can't be fetched.
+- `docs/`: plan, research notes, setup and deploy guides.
+- Next 16 differs from older Next.js: read `node_modules/next/dist/docs/` before writing app code (see `AGENTS.md`). Data caching uses `'use cache'` + `cacheLife`, not `fetch(..., { next: { revalidate } })`. Today's date is read only on the server, after `await connection()` inside `<Suspense>`.
 - Commands: `npm run dev` (local site), `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
+## Known issues (v1)
+- An unknown `/listing/<id>` shows the not-found page with `noindex` but HTTP 200 (Next 16 streams before `notFound()` runs).
+- No year-of-study filter: eligibility is free text. Fix: add a hand-filled `min_year` column to the Sheet, then filter on it.
+- Labs `research_summary` mostly holds job titles and `lab_name` is empty (from the scrape). Needs a data pass, not code.
+- Footer LinkedIn link is hidden until `SITE.linkedinUrl` in `lib/site/index.ts` is set.
 
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.

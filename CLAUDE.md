@@ -205,6 +205,7 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/PLAN.md` | Approved v1 build plan and timeline |
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
+| `docs/DEPLOY.md` | How to deploy to Vercel and check the live site |
 | `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
 | `docs/README.md` | Index of docs, plus where each one's original lives |
 | `docs/reference/trackr/` | How Trackr works and looks, in our own words, for the build. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
