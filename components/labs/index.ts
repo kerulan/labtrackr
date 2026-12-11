@@ -1,0 +1,1 @@
+export { LabsTable } from "./LabsTable";
