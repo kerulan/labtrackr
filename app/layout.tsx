@@ -3,6 +3,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Footer, Header } from "@/components/site";
+import { pagePreview } from "@/lib/preview";
+import { SITE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,10 +16,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Science internships, bursaries and research placements for UK biology undergraduates, with open and close dates checked against each listing's source page.";
+
 export const metadata: Metadata = {
-  title: "labtrackr",
-  description:
-    "Science internships, bursaries and research placements for biology undergraduates, with live open and close dates.",
+  metadataBase: new URL(SITE.url),
+  title: SITE.name,
+  ...pagePreview({ title: SITE.name, description: DESCRIPTION, path: "/" }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
