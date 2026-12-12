@@ -6,6 +6,7 @@ import { Facts, ListingHeader, MoreFromOrganisation, Provenance, StatusCard } fr
 import { moreFromOrganisation } from "@/lib/board";
 import { loadListings } from "@/lib/data";
 import type { Listing } from "@/lib/data";
+import { listingDescription, pagePreview } from "@/lib/preview";
 import { getStatus, todayInLondon } from "@/lib/status";
 
 const cardShell = "rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
@@ -23,7 +24,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/listing/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { listing } = await findListing(id);
-  return listing ? { title: `${listing.title} · labtrackr` } : { title: "Listing not found · labtrackr" };
+  if (!listing) return { title: "Listing not found · labtrackr" };
+  const title = `${listing.title} · labtrackr`;
+  return {
+    title,
+    ...pagePreview({ title, description: listingDescription(listing), path: `/listing/${listing.id}` }),
+  };
 }
 
 async function LiveStatusCard({ listing }: { readonly listing: Listing }) {

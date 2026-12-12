@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { LabsTable } from "@/components/labs";
 import { loadLabs } from "@/lib/data";
+import { pagePreview } from "@/lib/preview";
+
+const TITLE = "Labs · labtrackr";
 
 export const metadata: Metadata = {
-  title: "Labs · labtrackr",
+  title: TITLE,
+  ...pagePreview({
+    title: TITLE,
+    description:
+      "Imperial College London PIs and what their labs research, for students looking for a summer project or UROP.",
+    path: "/labs",
+  }),
 };
 
 export default async function LabsPage() {

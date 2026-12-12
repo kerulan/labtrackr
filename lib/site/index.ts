@@ -1,5 +1,6 @@
 type Site = {
   readonly name: string;
+  readonly url: string;
   readonly githubUrl: string;
   readonly authorGithubUrl: string;
   readonly linkedinUrl: string | null;
@@ -8,6 +9,7 @@ type Site = {
 
 export const SITE: Site = {
   name: "labtrackr",
+  url: "https://labtrackr.vercel.app",
   githubUrl: "https://github.com/kerulan/labtrackr",
   authorGithubUrl: "https://github.com/kerulan",
   linkedinUrl: null,
