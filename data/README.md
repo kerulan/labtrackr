@@ -30,7 +30,8 @@ Researched on 4 Dec 2026 in a Claude Code session, originally saved in `~/Projec
 ## Research summaries (both labs files)
 - On 12 Dec 2026, `research_summary` was replaced with a one-line, plain-English summary for 528 of the 598 PIs. Each was written in our own words from the BIO section of the person's public profile (profiles.imperial.ac.uk), then checked against that bio: no run of 6+ words copied, no claims the bio doesn't make.
 - The other 70 profiles have no bio describing research, so they keep the original job title + Fields of Research text.
-- **Rerunning the generator scripts above would wipe these summaries.** Edit the Sheet instead, and refresh these files from it.
+- On 12 Dec 2026, 4 PIs were removed because their profile says their research has stopped, or they are emeritus with no current research described: Hohenester, Rutschmann, Bain and Simpson. Emeritus PIs whose profile describes current research (e.g. Glen, Johnston) stay.
+- **Rerunning the generator scripts above would wipe these summaries and bring back the removed PIs.** Edit the Sheet instead, and refresh these files from it.
 
 ## `labs-imperial-medicine.csv` (Labs tab)
 - PIs from Imperial's 7 lab-biology departments in the Faculty of Medicine: Brain Sciences, Infectious Disease, Immunology and Inflammation, Surgery & Cancer, National Heart & Lung Institute, Metabolism Digestion and Reproduction, and Institute of Clinical Sciences. Collected 4 Dec 2026 from the official staff directory (profiles.imperial.ac.uk).
