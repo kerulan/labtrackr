@@ -14,7 +14,7 @@ v1 is built and merged to `main` (PRs #5–#8): board, listing detail pages, `.i
 
 ## Known issues (v1)
 - An unknown `/listing/<id>` shows the not-found page with `noindex` but HTTP 200. Accepted for v1: with Cache Components the shell streams before `notFound()` runs, and the only fix (a `proxy.ts` id check) would wrongly 404 listings added to the Sheet after a deploy. `noindex` keeps these out of search results.
-- Labs `research_summary`: 528 of 598 are one-line summaries written on 12 Dec 2026 from each PI's public Imperial profile bio (own wording, checked against the bio). The other 70 profiles have no usable bio, so they still show the job title and research fields. `lab_name` is still empty.
+- Labs `research_summary`: 525 of 594 are one-line summaries written on 12 Dec 2026 from each PI's public Imperial profile bio (own wording, checked against the bio). The other 69 profiles have no usable bio, so they still show the job title and research fields. `lab_name` is still empty.
 - Footer LinkedIn link is hidden until `SITE.linkedinUrl` in `lib/site/index.ts` is set.
 
 ## Collaboration
