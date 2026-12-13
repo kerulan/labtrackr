@@ -199,6 +199,8 @@ The key is to write clean, testable, functional code that evolves through small,
 
 Project-specific context (what labtrackr is, data-honesty rules, listing schema, status logic, repo layout, collaboration rules) lives in **`docs/PROJECT.md`**. Read it at the start of every session alongside this file.
 
+- Always pass `--repo kerulan/labtrackr` to `gh` commands: sessions often start outside the repo, and gh then fails without an error.
+
 | Where | What |
 |---|---|
 | `docs/PROJECT.md` | Project context, data rules, schema, status logic |
@@ -206,11 +208,12 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
 | `docs/DEPLOY.md` | How to deploy to Vercel and check the live site |
+| `docs/progress.md`, `docs/decisions.md`, `docs/known-issues.md` | Omega session docs: what's done/next, decisions with reasons, gotchas. Update at the end of each session |
 | `docs/BRIEF.md` | One-page collaborator summary (snapshot of a Claude Docs page) |
 | `docs/README.md` | Index of docs, plus where each one's original lives |
 | `docs/reference/trackr/` | How Trackr works and looks, in our own words, for the build. Start with `SYNOPSIS.md`. No Trackr code, images or listings go in this repo (see its `README.md`) |
 | `app/` | The website's pages (Next.js 16 App Router). Read `AGENTS.md` and `node_modules/next/dist/docs/` before changing them |
-| `data/` | Launch listings (`listings.csv`, generated; `build_listings.py` is the source until the Google Sheet takes over) and the Imperial PI list (`labs-imperial-life-sciences.csv`). See `data/README.md` |
+| `data/` | Offline snapshots of the Google Sheet (the Sheet is the source of truth; `build_listings.py` is retired) and the Imperial PI list (`labs-imperial-life-sciences.csv`). See `data/README.md` |
 | `tools/` | One-off data-collection scripts (not app code). See `tools/README.md` |
 | `private/` | Gitignored and never committed: contact emails, fit-ranking, outreach notes |
 | `.claude/` | Skills, commands, agents and hooks that make this file work, with their sources and versions. See `.claude/README.md` |
