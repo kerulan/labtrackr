@@ -1,0 +1,13 @@
+# Decisions
+
+Format: date, decision, why, alternatives rejected.
+
+- 2026-12-04: Google Sheet published as CSV is the source of truth; `data/` CSVs are offline snapshots. Why: Miguel edits Sheets daily, no code needed. Rejected: JSON in the repo, a database.
+- 2026-12-11: Until v1 is released, Claude reviews its own PRs (diff, tests, typecheck, lint, build) and merges with the admin bypass; Sam reviews again after v1. Why: Miguel's call, to keep momentum before exams.
+- 2026-12-11: `years` column = current year of study (3-year BSc) in which a student can apply, filled only from official eligibility text. Blank = not stated and never hidden by the year filter. Why: honesty over completeness.
+- 2026-12-11: Unknown `/listing/<id>` returns 200 with noindex (accepted). Why: a proxy.ts id check would wrongly 404 listings added to the Sheet after a deploy.
+- 2026-12-12: Labs research summaries written in our own words from public profile bios, checked against the bio (no 6+ word copied runs). 69 PIs with no research bio keep job title + fields. Rejected: inventing summaries.
+- 2026-12-12: Remove PIs whose profile says research stopped, or emeritus with no current research described (Hohenester, Rutschmann, Bain, Simpson). Emeritus with current research stay (Glen, Johnston).
+- 2026-12-12: Vercel env vars set for Production only; previews use the offline CSVs.
+- 2026-12-13: No LinkedIn link in the site footer. Why: traffic goes CV/LinkedIn -> site, not the reverse; GitHub link and README credit are enough.
+- 2026-12-13: MRC CBU (neuro) not listed: official page only shows the 2025 round. Revisit if it reopens.

@@ -1,0 +1,12 @@
+# Known issues and gotchas
+
+Format: date, issue, workaround.
+
+- 2026-12-11: `gh` run outside the repo fails silently (a merge did nothing). Always pass `--repo kerulan/labtrackr`.
+- 2026-12-11: Next 16 + Cache Components: read `node_modules/next/dist/docs/` first; caching is `'use cache'` + `cacheLife`; today's date only after `await connection()` inside `<Suspense>`.
+- 2026-12-12: Google's published CSV lags Sheet edits by a few minutes; the site adds up to ~1 hour on top.
+- 2026-12-12: Google Sheets connector can't take big pastes (598 rows took 8 writes). For bulk edits use File > Import with a CSV.
+- 2026-12-12: WebFetch returns summaries, not exact page text, and some sites block it (physoc.org, rsb.org.uk, icr.ac.uk, crick.ac.uk). Verify dates and eligibility in the browser before publishing.
+- 2026-12-12: When text is truncated before sending to workers, count how many items hit the limit (293 of 546 bios were cut at 1,800 characters and had to be redone).
+- 2026-12-12: Preview server: use the `labtrackr` entry in ~/Desktop/.claude/launch.json (it sets Node's PATH via zsh).
+- 2026-12-13: Imperial UROP bursary rates (£441/week, £500/week max) sit in collapsed sections; not re-confirmed on 13 Dec.
