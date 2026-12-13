@@ -24,11 +24,18 @@ Paused for Miguel's exams (11 and 13 Jan 2027). Pick up after that: see "Upkeep"
 - After big edits, refresh `data/listings.csv` from the Sheet (File > Download > CSV) and commit it, so the offline copy stays close.
 - Watch for new schemes via the Suggest-a-listing form responses.
 
+### Page check (weekly, automatic)
+- **What it does:** every Monday at 07:00 UTC the GitHub Action "Check official pages" (`.github/workflows/check-pages.yml`, script `scripts/check-pages.ts`, logic in `lib/pagecheck/`) opens every listing's official link, pulls out the date mentions and status wording ("applications open", "now closed", "deadline"...) and compares them with last week's. If anything changed it opens one GitHub issue called "Official pages changed — re-check these listings" (or adds a comment to it if it is still open) listing the listings and what was added or removed. The same issue text also lists pages that block bots (401/403/429) or that `robots.txt` disallows ("check by hand"), pages that wouldn't load, and pages with no dates or status text at all ("Nothing to track": they may be built by JavaScript, so the check can't see them). The script respects `robots.txt` (an unreachable one counts as "don't crawl") and waits 1 second between requests.
+- **It never edits data.** It only tells you which Sheet rows to re-check by hand; you read the official page and update `opens`/`closes`/`last_verified` yourself.
+- **Run it by hand:** GitHub > Actions tab > Check official pages > Run workflow. Or locally, from the repo root: `node scripts/check-pages.ts` (Node 24 or newer). It writes `.pagecheck/report.md` and remembers pages in `.pagecheck/fingerprints.json` (gitignored). The first run only records a baseline, so it reports no changes.
+- **Which listings it reads:** the Sheet's published CSV if the Actions **secret** `LISTINGS_CSV_URL` is set (Settings > Secrets and variables > Actions > Secrets; a secret so the link is masked in logs), otherwise `data/listings.csv`. If the Sheet can't be fetched or has no usable rows it falls back to `data/listings.csv`.
+- **Where last week's state lives:** each successful run uploads `.pagecheck/` as the artifact `pagecheck-state` (kept 90 days) and the next run downloads it from the latest successful run. The artifact is uploaded only after the issue was posted, so a failed issue post means the same changes are reported again next time. If the state can't be found, the report starts with "Baseline missing — all pages re-baselined this week" and nothing is compared until the following week.
+
 ## v2 ideas (after exams, if wanted)
 - Deadline reminders (email or calendar alerts) for tracked listings.
 - Accounts so the tracker syncs across devices (e.g. Supabase).
 - More neuro/neurotech listings; MRC CBU (Cambridge) if its summer scheme reopens.
-- Change detection: scheduled checks of official pages that flag changes for manual review (never auto-publish dates).
+- Change detection beyond the weekly page check: e.g. email alerts, or checking Labs pages too.
 
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.
