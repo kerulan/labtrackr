@@ -71,6 +71,14 @@ describe("fingerprint status phrases", () => {
     expect(fingerprint("applications\n   are  closed")).toEqual(["status: applications are closed"]);
   });
 
+  it("ignores 'opens in a new tab' and 'opens in a new window' link hints", () => {
+    expect(fingerprint("Apply here (opens in a new tab) or (Opens in new window)")).toEqual([]);
+    expect(fingerprint("Opens in a new tab. Applications open in March 2027.")).toEqual([
+      "date: 2027-03",
+      "status: applications open",
+    ]);
+  });
+
   it("does not match inside longer words", () => {
     expect(fingerprint("reopens in the autumn; unsuspended")).toEqual([]);
   });

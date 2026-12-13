@@ -102,8 +102,10 @@ const STATUS_PATTERNS = STATUS_PHRASES.map((phrase) => ({
   regex: new RegExp(`\\b${phrase.replace(/ /g, "\\s+")}\\b`, "i"),
 }));
 
+const LINK_HINTS = /\bopens\s+in\s+(?:a\s+)?new\s+(?:tab|window)\b/gi;
+
 const collectStatuses = (text: string) =>
-  STATUS_PATTERNS.filter(({ regex }) => regex.test(text)).map(({ phrase }) => `status: ${phrase}`);
+  STATUS_PATTERNS.filter(({ regex }) => regex.test(text.replace(LINK_HINTS, " "))).map(({ phrase }) => `status: ${phrase}`);
 
 export const fingerprint = (text: string): ReadonlyArray<string> =>
   [...new Set([...collectDates(text), ...collectStatuses(text)])].sort();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { robotsAllows } from "./robots.ts";
+import { robotsAllows, robotsPolicy } from "./robots.ts";
 
 const AGENT = "labtrackr-page-check";
 
@@ -55,5 +55,37 @@ describe("robotsAllows", () => {
 
   it("handles Windows line endings", () => {
     expect(robotsAllows("User-agent: *\r\nDisallow: /a\r\n", "/a/b", AGENT)).toBe(false);
+  });
+
+  it("lets an empty Disallow close a group so the next User-agent starts a new one", () => {
+    const robots = "User-agent: labtrackr-page-check\nDisallow:\nUser-agent: *\nDisallow: /\n";
+    expect(robotsAllows(robots, "/page", AGENT)).toBe(true);
+    expect(robotsAllows("User-agent: foo\nDisallow:\nUser-agent: *\nDisallow: /\n", "/page", AGENT)).toBe(false);
+  });
+
+  it("matches user-agent names exactly, not as a part of ours", () => {
+    expect(robotsAllows("User-agent: labtrackr\nDisallow: /\n", "/page", AGENT)).toBe(true);
+    expect(robotsAllows("User-agent: page\nDisallow: /\n", "/page", AGENT)).toBe(true);
+    expect(robotsAllows("User-agent: labtrackr-page-check\nDisallow: /\n", "/page", AGENT)).toBe(false);
+  });
+});
+
+describe("robotsPolicy", () => {
+  it("uses the file when it loaded", () => {
+    expect(robotsPolicy(200, "User-agent: *\nDisallow: /a")).toEqual({
+      reachable: true,
+      text: "User-agent: *\nDisallow: /a",
+    });
+  });
+
+  it("allows everything when the site has no robots.txt (4xx)", () => {
+    expect(robotsPolicy(404, "not found")).toEqual({ reachable: true, text: "" });
+    expect(robotsPolicy(403, "")).toEqual({ reachable: true, text: "" });
+  });
+
+  it("treats a server error or a timeout as unreachable, which means do not crawl", () => {
+    expect(robotsPolicy(503, "")).toEqual({ reachable: false });
+    expect(robotsPolicy(500, "")).toEqual({ reachable: false });
+    expect(robotsPolicy(null, "")).toEqual({ reachable: false });
   });
 });
