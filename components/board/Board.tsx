@@ -7,7 +7,9 @@ import type { Listing } from "@/lib/data";
 import type { StatusKind } from "@/lib/status";
 import { BoardControls } from "./BoardControls";
 import { BoardTable } from "./BoardTable";
+import { ImportBanner } from "./ImportBanner";
 import { TrackedCalendar } from "./TrackedCalendar";
+import { CopyTrackerLink } from "./TrackerLink";
 import { useTracker } from "./use-tracker";
 
 const SUGGEST_FORM_URL =
@@ -24,7 +26,7 @@ export function Board({ listings, today }: Props) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<Sort>(null);
   const [choices, setChoices] = useState<Choices>({});
-  const { tracker, changeStage, saveFailed } = useTracker();
+  const { tracker, changeStage, importTracker, saveFailed } = useTracker();
 
   const rows = useMemo(() => buildRows(listings, today), [listings, today]);
   const fieldOptions = useMemo(() => fieldsIn(listings), [listings]);
@@ -47,6 +49,7 @@ export function Board({ listings, today }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      <ImportBanner listings={listings} onImport={importTracker} />
       <BoardControls filters={filters} fieldOptions={fieldOptions} onChange={setFilters} />
       {filters.year === null ? null : (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -67,6 +70,7 @@ export function Board({ listings, today }: Props) {
       />
       <div className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
         <p>Your tracker is saved in this browser only.</p>
+        <CopyTrackerLink tracker={tracker} />
         <TrackedCalendar tracked={tracked} today={today} />
         {saveFailed ? (
           <p role="status" className="font-medium text-red-700 dark:text-red-400">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { parseTracker, serialiseTracker, setStage } from "@/lib/board";
+import { mergeTrackers, parseTracker, serialiseTracker, setStage } from "@/lib/board";
 import type { Stage, Tracker } from "@/lib/board";
 
 export const TRACKER_STORAGE_KEY = "labtrackr:tracker:v1";
@@ -39,6 +39,7 @@ const readOnServer = (): string | null => null;
 export const useTracker = (): {
   readonly tracker: Tracker;
   readonly changeStage: (id: string, stage: Stage | null) => void;
+  readonly importTracker: (incoming: Tracker) => boolean;
   readonly saveFailed: boolean;
 } => {
   const [saveFailed, setSaveFailed] = useState(false);
@@ -48,5 +49,11 @@ export const useTracker = (): {
     setSaveFailed(!writeSaved(serialiseTracker(setStage(parseTracker(readSaved()), id, stage))));
     listeners.forEach((notify) => notify());
   }, []);
-  return { tracker, changeStage, saveFailed };
+  const importTracker = useCallback((incoming: Tracker): boolean => {
+    const saved = writeSaved(serialiseTracker(mergeTrackers(parseTracker(readSaved()), incoming)));
+    setSaveFailed(!saved);
+    listeners.forEach((notify) => notify());
+    return saved;
+  }, []);
+  return { tracker, changeStage, importTracker, saveFailed };
 };

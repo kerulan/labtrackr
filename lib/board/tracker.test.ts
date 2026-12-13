@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRACKER_STAGES, parseTracker, serialiseTracker, setStage, stageFor } from "./tracker";
+import { TRACKER_STAGES, decodeTracker, encodeTracker, mergeTrackers, parseTracker, serialiseTracker, setStage, stageFor } from "./tracker";
 
 describe("parseTracker", () => {
   it("reads a saved tracker", () => {
@@ -73,5 +73,82 @@ describe("TRACKER_STAGES", () => {
       "Offer",
       "Rejected",
     ]);
+  });
+});
+
+const toBase64Url = (text: string): string =>
+  btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+
+describe("encodeTracker and decodeTracker", () => {
+  it("round-trips a tracker with every stage", () => {
+    const tracker = { a: "interested", b: "applied", c: "interview", d: "offer", e: "rejected" } as const;
+    expect(decodeTracker(encodeTracker(tracker))).toEqual(tracker);
+  });
+
+  it("round-trips an empty tracker", () => {
+    expect(decodeTracker(encodeTracker({}))).toEqual({});
+  });
+
+  it("round-trips unicode ids", () => {
+    const tracker = { "bourse-é-日本": "offer", "emoji-🧪": "applied" } as const;
+    expect(decodeTracker(encodeTracker(tracker))).toEqual(tracker);
+  });
+
+  it("only uses URL-safe characters, with no padding", () => {
+    const encoded = encodeTracker({ "a?b/c+d=e": "applied", "日本": "offer" });
+    expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
+  });
+
+  it("stores each stage as one letter", () => {
+    const encoded = encodeTracker({ x: "interview" });
+    expect(Buffer.from(encoded, "base64url").toString()).toBe('{"x":"v"}');
+  });
+
+  it("drops unknown stages but keeps the good entries", () => {
+    expect(decodeTracker(toBase64Url('{"a":"o","b":"z","c":7,"d":"applied"}'))).toEqual({ a: "offer" });
+  });
+
+  it("gives null for garbage", () => {
+    expect(decodeTracker("")).toBeNull();
+    expect(decodeTracker("!!not base64!!")).toBeNull();
+    expect(decodeTracker("a")).toBeNull();
+    expect(decodeTracker(toBase64Url("{oops"))).toBeNull();
+    expect(decodeTracker(toBase64Url("[1,2]"))).toBeNull();
+    expect(decodeTracker(toBase64Url("null"))).toBeNull();
+    expect(decodeTracker("_w")).toBeNull();
+  });
+
+  it("keeps at most 500 entries", () => {
+    const big = Object.fromEntries(Array.from({ length: 600 }, (_, index) => [`id-${index}`, "interested"] as const));
+    const decoded = decodeTracker(encodeTracker(big));
+    expect(Object.keys(decoded ?? {})).toHaveLength(500);
+  });
+
+  it("rejects an absurdly long string", () => {
+    expect(decodeTracker("A".repeat(100_000))).toBeNull();
+  });
+
+  it("drops a __proto__ key so it can never touch what every tracker inherits", () => {
+    const decoded = decodeTracker(toBase64Url('{"__proto__":"o","a":"o"}'));
+    expect(decoded).toEqual({ a: "offer" });
+    expect(Object.getPrototypeOf(decoded)).toBe(Object.prototype);
+    expect(Object.hasOwn(decoded ?? {}, "__proto__")).toBe(false);
+    expect(stageFor({}, "x")).toBeNull();
+  });
+
+  it("drops ids longer than 200 characters", () => {
+    const decoded = decodeTracker(encodeTracker({ ["x".repeat(200)]: "offer", ["y".repeat(201)]: "offer" }));
+    expect(Object.keys(decoded ?? {})).toEqual(["x".repeat(200)]);
+  });
+});
+
+describe("mergeTrackers", () => {
+  it("keeps both sides and lets the incoming stage win a conflict", () => {
+    const current = { a: "interested", b: "applied" } as const;
+    expect(mergeTrackers(current, { b: "offer", c: "rejected" })).toEqual({ a: "interested", b: "offer", c: "rejected" });
+    expect(current).toEqual({ a: "interested", b: "applied" });
   });
 });
