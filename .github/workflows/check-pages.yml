@@ -8,11 +8,19 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read
+
+concurrency:
+  group: check-pages
+  cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -23,37 +31,55 @@ jobs:
 
       - run: npm ci
 
-      - name: Restore the last run's fingerprints
-        uses: actions/cache/restore@v4
-        with:
-          path: .pagecheck
-          key: pagecheck-${{ github.run_id }}
-          restore-keys: pagecheck-
+      - name: Download the last successful run's state
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p .pagecheck
+          if ! run_id=$(gh run list --repo "$REPO" --workflow check-pages.yml --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty'); then
+            echo "::warning::Couldn't list earlier runs, so this run starts without a baseline"
+            exit 0
+          fi
+          if [ -z "$run_id" ]; then
+            echo "No earlier successful run: this is the first run, recording a baseline"
+            exit 0
+          fi
+          echo "expected=true" >> "$GITHUB_OUTPUT"
+          gh run download "$run_id" --repo "$REPO" --name pagecheck-state --dir .pagecheck \
+            || echo "::warning::Couldn't download the saved state from run $run_id"
 
       - name: Check the official pages
         id: check
         run: node scripts/check-pages.ts
         env:
-          LISTINGS_CSV_URL: ${{ vars.LISTINGS_CSV_URL }}
-
-      - name: Save this run's fingerprints
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: .pagecheck
-          key: pagecheck-${{ github.run_id }}
+          LISTINGS_CSV_URL: ${{ secrets.LISTINGS_CSV_URL }}
+          PAGECHECK_BASELINE_EXPECTED: ${{ steps.previous.outputs.expected }}
 
       - name: Open or update the issue
-        if: steps.check.outputs.changed != '0'
+        if: fromJSON(steps.check.outputs.changed || '0') > 0
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ISSUE_TITLE: "Official pages changed — re-check these listings"
         run: |
-          number=$(gh issue list --repo "$REPO" --state open --limit 200 --json number,title \
-            --jq '.[] | select(.title == env.ISSUE_TITLE) | .number' | head -n 1)
+          set -o pipefail
+          open_issues=$(gh issue list --repo "$REPO" --state open --limit 200 --json number,title \
+            --jq '.[] | select(.title == env.ISSUE_TITLE) | .number')
+          number=$(printf '%s\n' "$open_issues" | sed -n '1p')
           if [ -n "$number" ]; then
-            gh issue comment "$number" --repo "$REPO" --body-file .pagecheck/report.md
+            gh issue comment "$number" --repo "$REPO" --body-file .pagecheck/issue.md
           else
-            gh issue create --repo "$REPO" --title "$ISSUE_TITLE" --body-file .pagecheck/report.md
+            gh issue create --repo "$REPO" --title "$ISSUE_TITLE" --body-file .pagecheck/issue.md
           fi
+
+      - name: Save this run's state
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagecheck-state
+          path: .pagecheck/
+          include-hidden-files: true
+          retention-days: 90
+          if-no-files-found: error
