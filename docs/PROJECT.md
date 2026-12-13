@@ -24,11 +24,18 @@ Paused for Miguel's exams (11 and 13 Jan 2027). Pick up after that: see "Upkeep"
 - After big edits, refresh `data/listings.csv` from the Sheet (File > Download > CSV) and commit it, so the offline copy stays close.
 - Watch for new schemes via the Suggest-a-listing form responses.
 
+### Page check (weekly, automatic)
+- **What it does:** every Monday at 07:00 UTC the GitHub Action "Check official pages" (`.github/workflows/check-pages.yml`, script `scripts/check-pages.ts`, logic in `lib/pagecheck/`) opens every listing's official link, pulls out the date mentions and status wording ("applications open", "now closed", "deadline"...) and compares them with last week's. If anything changed it opens one GitHub issue called "Official pages changed — re-check these listings" (or adds a comment to it if it is still open) listing the listings and what was added or removed. Pages that block bots (403/429) or that `robots.txt` disallows are listed under "check by hand"; the script respects `robots.txt` and waits 1 second between requests.
+- **It never edits data.** It only tells you which Sheet rows to re-check by hand; you read the official page and update `opens`/`closes`/`last_verified` yourself.
+- **Status (13 Dec 2026):** the script is merged, but the weekly workflow file is waiting on local branch `feat/page-check-workflow`: GitHub refuses to let the CLI token add workflow files until Miguel runs `gh auth refresh -s workflow`. Until then, run it locally.
+- **Run it by hand:** GitHub > Actions tab > Check official pages > Run workflow. Or locally, from the repo root: `node scripts/check-pages.ts` (Node 24 or newer). It writes `.pagecheck/report.md` and remembers pages in `.pagecheck/fingerprints.json` (gitignored). The first run only records a baseline, so it reports no changes.
+- **Which listings it reads:** the Sheet's published CSV if the repo variable `LISTINGS_CSV_URL` is set (Settings > Secrets and variables > Actions > Variables), otherwise `data/listings.csv`.
+
 ## v2 ideas (after exams, if wanted)
 - Deadline reminders (email or calendar alerts) for tracked listings.
 - Accounts so the tracker syncs across devices (e.g. Supabase).
 - More neuro/neurotech listings; MRC CBU (Cambridge) if its summer scheme reopens.
-- Change detection: scheduled checks of official pages that flag changes for manual review (never auto-publish dates).
+- Change detection beyond the weekly page check: e.g. email alerts, or checking Labs pages too.
 
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.
