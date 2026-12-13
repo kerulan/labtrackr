@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NO_FILTERS, STATUS_KINDS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, nextSort } from "@/lib/board";
+import { NO_FILTERS, STATUS_KINDS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, nextSort, stageFor } from "@/lib/board";
 import type { BandChoice, Filters, Sort, SortKey } from "@/lib/board";
 import type { Listing } from "@/lib/data";
 import type { StatusKind } from "@/lib/status";
 import { BoardControls } from "./BoardControls";
 import { BoardTable } from "./BoardTable";
+import { TrackedCalendar } from "./TrackedCalendar";
 import { useTracker } from "./use-tracker";
 
 const SUGGEST_FORM_URL =
@@ -33,6 +34,14 @@ export function Board({ listings, today }: Props) {
     () => new Set(STATUS_KINDS.filter((kind) => !isBandOpen({ kind, filters, choice: choices[kind] }))),
     [filters, choices],
   );
+  const tracked = useMemo(
+    () =>
+      listings.filter((listing) => {
+        const stage = stageFor(tracker, listing.id);
+        return stage !== null && stage !== "rejected";
+      }),
+    [listings, tracker],
+  );
   const toggleBand = (kind: StatusKind) =>
     setChoices((current) => ({ ...current, [kind]: folded.has(kind) ? "open" : "folded" }));
 
@@ -58,6 +67,7 @@ export function Board({ listings, today }: Props) {
       />
       <div className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
         <p>Your tracker is saved in this browser only.</p>
+        <TrackedCalendar tracked={tracked} today={today} />
         {saveFailed ? (
           <p role="status" className="font-medium text-red-700 dark:text-red-400">
             Couldn&apos;t save your tracker in this browser (storage is blocked or full).

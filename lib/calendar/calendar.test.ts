@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCalendar, currentDates, foldLine } from "./index";
+import { buildCalendar, buildCalendarFor, currentDates, foldLine } from "./index";
 import type { CalendarListing } from "./index";
 
 const TODAY = "2026-12-11";
@@ -108,7 +108,7 @@ describe("buildCalendar", () => {
 
   it("escapes commas, semicolons, backslashes and newlines in text", () => {
     const lines = unfolded(build(makeListing({ title: "A, B; C\\D\nE", opens: "" })));
-    expect(lines).toContain("SUMMARY:Deadline: A\\, B\; C\\\\D\\nE");
+    expect(lines).toContain("SUMMARY:Deadline: A\\, B\\; C\\\\D\\nE");
   });
 
   it("folds long lines at 75 octets, never inside a multi-byte character", () => {
@@ -124,6 +124,110 @@ describe("buildCalendar", () => {
     const second = buildCalendar({ listing: makeListing(), today: TODAY, stamp: new Date("2026-12-12T00:00:00Z") });
     const uids = (text: string | null) => unfolded(text ?? "").filter((line) => line.startsWith("UID:"));
     expect(uids(second)).toEqual(uids(first));
+  });
+});
+
+const alarmsOf = (calendar: string, uid: string): ReadonlyArray<ReadonlyArray<string>> => {
+  const lines = unfolded(calendar);
+  const start = lines.indexOf(`UID:${uid}`);
+  const end = lines.indexOf("END:VEVENT", start);
+  const event = lines.slice(start, end);
+  return event.reduce<ReadonlyArray<ReadonlyArray<string>>>((alarms, line) => {
+    if (line === "BEGIN:VALARM") return [...alarms, []];
+    const open = alarms.at(-1);
+    if (!open || open.at(-1) === "END:VALARM") return alarms;
+    return [...alarms.slice(0, -1), [...open, line]];
+  }, []);
+};
+
+describe("alarms", () => {
+  it("gives a deadline two reminders, 09:00 seven days before and 09:00 the day before", () => {
+    const calendar = build(makeListing());
+    expect(alarmsOf(calendar, "microsoc-vacation-closes@labtrackr")).toEqual([
+      [
+        "ACTION:DISPLAY",
+        "TRIGGER:-P6DT15H",
+        "DESCRIPTION:Deadline in 7 days: Microbiology Society Vacation Studentship",
+        "END:VALARM",
+      ],
+      [
+        "ACTION:DISPLAY",
+        "TRIGGER:-PT15H",
+        "DESCRIPTION:Deadline tomorrow: Microbiology Society Vacation Studentship",
+        "END:VALARM",
+      ],
+    ]);
+  });
+
+  it("gives an opening one reminder at 09:00 on the day", () => {
+    const calendar = build(makeListing({ opens: "2026-12-14" }));
+    expect(alarmsOf(calendar, "microsoc-vacation-opens@labtrackr")).toEqual([
+      [
+        "ACTION:DISPLAY",
+        "TRIGGER:PT9H",
+        "DESCRIPTION:Applications open today: Microbiology Society Vacation Studentship",
+        "END:VALARM",
+      ],
+    ]);
+  });
+
+  it("puts each alarm inside its event, before END:VEVENT", () => {
+    const lines = unfolded(build(makeListing({ opens: "2026-12-14" })));
+    const depth = lines.reduce<{ readonly ok: boolean; readonly stack: ReadonlyArray<string> }>(
+      (state, line) => {
+        if (line.startsWith("BEGIN:")) return { ...state, stack: [...state.stack, line.slice(6)] };
+        if (!line.startsWith("END:")) return state;
+        return { ok: state.ok && state.stack.at(-1) === line.slice(4), stack: state.stack.slice(0, -1) };
+      },
+      { ok: true, stack: [] },
+    );
+    expect(depth).toEqual({ ok: true, stack: [] });
+    expect(lines.filter((line) => line === "BEGIN:VALARM")).toHaveLength(3);
+  });
+
+  it("escapes the title in the reminder text and keeps every line within 75 octets", () => {
+    const calendar = build(makeListing({ title: `A, B ${"Étude ".repeat(30)}`, opens: "" }));
+    expect(unfolded(calendar)).toContain(`DESCRIPTION:Deadline tomorrow: A\\, B ${"Étude ".repeat(30)}`);
+    expect(calendar.split("\r\n").every((line) => octets(line) <= 75)).toBe(true);
+  });
+});
+
+describe("buildCalendarFor", () => {
+  const second = makeListing({
+    id: "physoc-studentship",
+    title: "Physiological Society Studentship",
+    opens: "",
+    closes: "2027-03-01",
+    link: "https://physoc.org/studentship",
+  });
+
+  it("writes one calendar holding the events of every listing", () => {
+    const calendar = buildCalendarFor({ listings: [makeListing(), second], today: TODAY, stamp: STAMP });
+    const lines = unfolded(calendar ?? "");
+    expect(lines.filter((line) => line === "BEGIN:VCALENDAR")).toHaveLength(1);
+    expect(lines.filter((line) => line === "END:VCALENDAR")).toHaveLength(1);
+    expect(lines.filter((line) => line === "BEGIN:VEVENT")).toHaveLength(2);
+    expect(lines).toContain("UID:microsoc-vacation-closes@labtrackr");
+    expect(lines).toContain("UID:physoc-studentship-closes@labtrackr");
+    expect(lines).toContain("DTSTART;VALUE=DATE:20270301");
+  });
+
+  it("skips listings with no date ahead but keeps the others", () => {
+    const past = makeListing({ id: "past", opens: "2026-01-01", closes: "2026-02-01" });
+    const lines = unfolded(buildCalendarFor({ listings: [past, second], today: TODAY, stamp: STAMP }) ?? "");
+    expect(lines.filter((line) => line === "BEGIN:VEVENT")).toHaveLength(1);
+    expect(lines).not.toContain("UID:past-closes@labtrackr");
+  });
+
+  it("returns null for no listings or when no listing has a date ahead", () => {
+    expect(buildCalendarFor({ listings: [], today: TODAY, stamp: STAMP })).toBeNull();
+    const past = makeListing({ opens: "", closes: "2026-02-01" });
+    expect(buildCalendarFor({ listings: [past], today: TODAY, stamp: STAMP })).toBeNull();
+  });
+
+  it("matches the single-listing calendar for one listing, with the same headers", () => {
+    const listing = makeListing({ opens: "2026-12-14" });
+    expect(buildCalendarFor({ listings: [listing], today: TODAY, stamp: STAMP })).toBe(build(listing));
   });
 });
 

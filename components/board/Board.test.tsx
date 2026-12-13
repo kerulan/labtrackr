@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, onTestFinished } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Listing } from "@/lib/data";
 import { Board } from "./Board";
@@ -181,5 +181,82 @@ describe("Board", () => {
     setItem.mockRestore();
     fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
     expect(screen.queryByText(/Couldn't save your tracker/)).toBeNull();
+  });
+
+  describe("tracked calendar", () => {
+    const BUTTON = "Add tracked deadlines to your calendar (.ics)";
+
+    it("shows nothing about calendars when nothing is tracked", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.queryByRole("button", { name: BUTTON })).toBeNull();
+      expect(screen.queryByText(/tracked listing/)).toBeNull();
+      expect(screen.queryByText(/None of your tracked listings/)).toBeNull();
+    });
+
+    it("offers one calendar download once a listing with dates ahead is tracked", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+
+      expect(screen.getByRole("button", { name: BUTTON })).not.toBeNull();
+      expect(
+        screen.getByText("1 tracked listing with dates ahead · reminders 7 days and 1 day before each deadline"),
+      ).not.toBeNull();
+
+      fireEvent.change(screen.getByLabelText("My status for Alpha summer scheme"), { target: { value: "interested" } });
+      expect(
+        screen.getByText("2 tracked listings with dates ahead · reminders 7 days and 1 day before each deadline"),
+      ).not.toBeNull();
+    });
+
+    it("leaves out rejected listings", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "rejected" } });
+      expect(screen.queryByRole("button", { name: BUTTON })).toBeNull();
+      expect(screen.queryByText(/None of your tracked listings/)).toBeNull();
+    });
+
+    it("says so when tracked listings have no date ahead", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.click(screen.getByRole("button", { name: "Closed · 1" }));
+      fireEvent.change(screen.getByLabelText("My status for Gamma studentship"), { target: { value: "interested" } });
+
+      expect(screen.getByText("None of your tracked listings has a confirmed date ahead yet.")).not.toBeNull();
+      expect(screen.queryByRole("button", { name: BUTTON })).toBeNull();
+    });
+
+    it("downloads labtrackr-tracked.ics holding only the tracked listings, then releases the object URL", async () => {
+      const blobs: Blob[] = [];
+      const createObjectURL = vi.fn((blob: Blob) => {
+        blobs.push(blob);
+        return "blob:labtrackr";
+      });
+      const revokeObjectURL = vi.fn();
+      const original = { createObjectURL: URL.createObjectURL, revokeObjectURL: URL.revokeObjectURL };
+      Object.assign(URL, { createObjectURL, revokeObjectURL });
+      onTestFinished(() => {
+        Object.assign(URL, original);
+      });
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const names: string[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+        names.push(this.download);
+      });
+
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+      fireEvent.click(screen.getByRole("button", { name: BUTTON }));
+
+      expect(names).toEqual(["labtrackr-tracked.ics"]);
+      expect(blobs[0]?.type).toBe("text/calendar;charset=utf-8");
+      const text = await blobs[0]?.text();
+      expect(text).toContain("UID:other-closes@labtrackr");
+      expect(text).not.toContain("UID:open-closes@labtrackr");
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:labtrackr");
+    });
   });
 });
