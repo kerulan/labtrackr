@@ -4,8 +4,10 @@
 A Trackr-style board of science internships, bursaries and research placements for UK biology undergraduates (Imperial first). Covers **all fields of biology** (no non-bio subjects); microbiology and neuro/neurotech are Miguel's own priority. Each listing shows open and close dates and a computed status.
 Built by Miguel (owner; first-year BSc Biological Sciences, Imperial) with Sam (collaborator, GitHub `s-stevenson2025`). Miguel is not an experienced programmer, so explain setup steps and don't assume web-dev knowledge.
 
-## Repo state (11 Dec 2026)
-v1 is built and merged to `main` (PRs #5–#8): board, listing detail pages, `.ics` download, Labs tab, header/footer, Vercel Analytics. Not deployed yet: see `docs/DEPLOY.md`.
+## Repo state (13 Dec 2026): v1 LIVE
+**Live at https://labtrackr.vercel.app** (Vercel Hobby, team `kerualn`, project `labtrackr`; every merge to `main` auto-deploys). Env vars `LISTINGS_CSV_URL` and `LABS_CSV_URL` are set for Production only, so preview deployments use the offline CSVs.
+Shipped: board with filters (field, type, status, your year, funded, my tracker), search and sort; listing pages with `.ics`; Labs (594 Imperial PIs with research summaries); link-preview cards; sitemap + robots; Vercel Analytics. 32 listings (25 launch + 7 added 13 Dec), all checked against official pages.
+Paused for Miguel's exams (11 and 13 Jan 2027). Pick up after that: see "Upkeep" and "v2 ideas" below.
 - `app/`: pages (Next.js 16 App Router). `components/`: UI by area. `lib/`: logic by area (see `lib/README.md`).
 - `data/`: launch listings and the Imperial PI lists. The Google Sheet "labtrackr data" is the source of truth; these CSVs are the offline fallback the site uses if the Sheet can't be fetched.
 - `docs/`: plan, research notes, setup and deploy guides.
@@ -15,7 +17,18 @@ v1 is built and merged to `main` (PRs #5–#8): board, listing detail pages, `.i
 ## Known issues (v1)
 - An unknown `/listing/<id>` shows the not-found page with `noindex` but HTTP 200. Accepted for v1: with Cache Components the shell streams before `notFound()` runs, and the only fix (a `proxy.ts` id check) would wrongly 404 listings added to the Sheet after a deploy. `noindex` keeps these out of search results.
 - Labs `research_summary`: 525 of 594 are one-line summaries written on 12 Dec 2026 from each PI's public Imperial profile bio (own wording, checked against the bio). The other 69 profiles have no usable bio, so they still show the job title and research fields. `lab_name` is still empty.
-- Footer LinkedIn link is hidden until `SITE.linkedinUrl` in `lib/site/index.ts` is set.
+- Footer LinkedIn link is deliberately off (`SITE.linkedinUrl` is null); Miguel decided it isn't needed.
+
+## Upkeep (about 1 hour a month)
+- Jan-Mar is when most schemes announce dates. Open each listing's official link, and when a page states a 2027 date, put it in the Sheet's `opens`/`closes` and update `last_verified`. The site picks it up within about an hour; no deploy needed.
+- After big edits, refresh `data/listings.csv` from the Sheet (File > Download > CSV) and commit it, so the offline copy stays close.
+- Watch for new schemes via the Suggest-a-listing form responses.
+
+## v2 ideas (after exams, if wanted)
+- Deadline reminders (email or calendar alerts) for tracked listings.
+- Accounts so the tracker syncs across devices (e.g. Supabase).
+- More neuro/neurotech listings; MRC CBU (Cambridge) if its summer scheme reopens.
+- Change detection: scheduled checks of official pages that flag changes for manual review (never auto-publish dates).
 
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.
