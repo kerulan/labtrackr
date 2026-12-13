@@ -11,3 +11,5 @@ Format: date, decision, why, alternatives rejected.
 - 2026-12-12: Vercel env vars set for Production only; previews use the offline CSVs.
 - 2026-12-13: No LinkedIn link in the site footer. Why: traffic goes CV/LinkedIn -> site, not the reverse; GitHub link and README credit are enough.
 - 2026-12-13: MRC CBU (neuro) not listed: official page only shows the 2025 round. Revisit if it reopens.
+- 2026-12-13: Tracker moves between devices with a copy-link (tracker in the URL fragment, never sent to the server; analytics strips it) instead of accounts. No sign-up, no personal data stored.
+- 2026-12-13: Page check only reports changes (a GitHub issue); it never edits listings. Dates still go in the Sheet by hand after checking the official page.
