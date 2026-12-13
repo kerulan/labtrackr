@@ -17,6 +17,7 @@ export {
   typeLabel,
   yearFromValue,
   yearLabel,
+  yearsShortLabel,
 } from "./labels";
 export { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, isLastCycle, moreFromOrganisation, nextSort } from "./rows";
 export type { Band, BandChoice, BoardRow, Filters, Sort, SortKey } from "./rows";

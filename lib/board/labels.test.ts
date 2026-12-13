@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compareByStatus } from "@/lib/status";
 import type { Status } from "@/lib/status";
-import { STATUS_KINDS, STUDY_YEAR_CHOICES, countdownLabel, formatShortDate, recurringLabel, shortFieldLabel, sourceLabel, statusLabel, typeLabel, yearFromValue, yearLabel } from "./labels";
+import { STATUS_KINDS, STUDY_YEAR_CHOICES, countdownLabel, formatShortDate, recurringLabel, shortFieldLabel, sourceLabel, statusLabel, typeLabel, yearFromValue, yearLabel, yearsShortLabel } from "./labels";
 
 describe("formatShortDate", () => {
   it("writes a YYYY-MM-DD string as day, month and year", () => {
@@ -149,5 +149,24 @@ describe("year choices", () => {
     expect(yearFromValue("2")).toBe(2);
     expect(yearFromValue("")).toBeNull();
     expect(yearFromValue("4")).toBeNull();
+  });
+});
+
+describe("yearsShortLabel", () => {
+  it("says Not stated when the page gives no year", () => {
+    expect(yearsShortLabel([])).toBe("Not stated");
+  });
+  it("says Any year when all three years can apply", () => {
+    expect(yearsShortLabel([1, 2, 3])).toBe("Any year");
+  });
+  it("names a single year", () => {
+    expect(yearsShortLabel([2])).toBe("Year 2");
+  });
+  it("shows a consecutive range with a dash", () => {
+    expect(yearsShortLabel([1, 2])).toBe("Years 1–2");
+    expect(yearsShortLabel([2, 3])).toBe("Years 2–3");
+  });
+  it("lists non-consecutive years", () => {
+    expect(yearsShortLabel([1, 3])).toBe("Years 1, 3");
   });
 });

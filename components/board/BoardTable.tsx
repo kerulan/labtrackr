@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STATUS_NAMES, formatShortDate, fundedLabel, shortFieldLabel, stageFor } from "@/lib/board";
+import { STATUS_NAMES, formatShortDate, fundedLabel, shortFieldLabel, stageFor, yearsShortLabel } from "@/lib/board";
 import type { Band, BoardRow, Sort, SortKey, Stage, Tracker } from "@/lib/board";
 import type { StatusKind } from "@/lib/status";
 import { StatusPill } from "./StatusPill";
@@ -102,7 +102,7 @@ function ListingRow(props: {
         </div>
       </td>
       <td className={`${cell} sticky left-0 z-10 bg-inherit text-left md:static`}>
-        <div className="line-clamp-2 leading-tight" title={listing.title}>
+        <div className="line-clamp-2 leading-tight md:line-clamp-3" title={listing.title}>
           <Link
             href={`/listing/${listing.id}`}
             prefetch={false}
@@ -129,7 +129,7 @@ function ListingRow(props: {
       <DateCell isoDate={listing.opens} lastCycle={lastCycle} />
       <DateCell isoDate={listing.closes} lastCycle={lastCycle} />
       <td className={`${cell} ${wideOnly} text-left`}>
-        <span className="block truncate" title={listing.fields.map(shortFieldLabel).join(", ")}>
+        <span className="line-clamp-2 leading-tight" title={listing.fields.map(shortFieldLabel).join(", ")}>
           {listing.fields.map(shortFieldLabel).join(", ")}
         </span>
       </td>
@@ -137,8 +137,8 @@ function ListingRow(props: {
         {fundedLabel(listing.funded)}
       </td>
       <td className={`${cell} ${wideOnly} text-left`}>
-        <span className="block truncate" title={listing.yearOfStudy}>
-          {listing.yearOfStudy}
+        <span className="block cursor-help whitespace-nowrap underline decoration-dotted underline-offset-2" title={listing.yearOfStudy}>
+          {yearsShortLabel(listing.years)}
         </span>
       </td>
     </tr>
@@ -179,7 +179,7 @@ export function BoardTable({ bands, folded, sort, tracker, onSort, onToggleBand,
       tabIndex={0}
       className="overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
     >
-      <table className="w-full min-w-[50rem] table-fixed border-collapse text-[13px] md:min-w-[80rem]">
+      <table className="w-full min-w-[50rem] table-fixed border-collapse text-[13px] md:min-w-[76rem]">
         <colgroup>
           <col className="w-[7rem]" />
           <col className="hidden w-[15.5rem] md:table-column" />

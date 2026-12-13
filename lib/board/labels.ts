@@ -28,6 +28,16 @@ const YEAR_LABELS: Readonly<Record<StudyYear, string>> = { 1: "1st year", 2: "2n
 
 export const yearLabel = (year: StudyYear): string => YEAR_LABELS[year];
 
+export const yearsShortLabel = (years: ReadonlyArray<StudyYear>): string => {
+  if (years.length === 0) return "Not stated";
+  if (years.length === STUDY_YEAR_CHOICES.length) return "Any year";
+  const [first] = years;
+  const last = years[years.length - 1];
+  if (years.length === 1) return `Year ${first}`;
+  const consecutive = years.every((year, index) => year === first + index);
+  return consecutive ? `Years ${first}–${last}` : `Years ${years.join(", ")}`;
+};
+
 export const yearFromValue = (value: string): StudyYear | null =>
   STUDY_YEAR_CHOICES.find((year) => String(year) === value) ?? null;
 
