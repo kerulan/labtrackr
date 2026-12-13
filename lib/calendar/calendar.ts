@@ -42,7 +42,7 @@ export const foldLine = (line: string): string => {
 const escapeText = (text: string): string =>
   text
     .replaceAll("\\", "\\\\")
-    .replaceAll(";", "\;")
+    .replaceAll(";", "\\;")
     .replaceAll(",", "\\,")
     .replace(/\r\n|\r|\n/g, "\\n");
 
@@ -58,6 +58,24 @@ const utcStamp = (moment: Date): string => moment.toISOString().replace(/[-:]/g,
 
 const SUMMARY_PREFIX: Readonly<Record<DateKind, string>> = { opens: "Opens", closes: "Deadline" };
 
+type Alarm = { readonly trigger: string; readonly message: string };
+
+const alarmsFor = (kind: DateKind, title: string): ReadonlyArray<Alarm> =>
+  kind === "closes"
+    ? [
+        { trigger: "-P6DT15H", message: `Deadline in 7 days: ${title}` },
+        { trigger: "-PT15H", message: `Deadline tomorrow: ${title}` },
+      ]
+    : [{ trigger: "PT9H", message: `Applications open today: ${title}` }];
+
+const alarmLines = ({ trigger, message }: Alarm): ReadonlyArray<string> => [
+  "BEGIN:VALARM",
+  "ACTION:DISPLAY",
+  `TRIGGER:${trigger}`,
+  `DESCRIPTION:${escapeText(message)}`,
+  "END:VALARM",
+];
+
 const eventLines = (listing: CalendarListing, { kind, date }: CurrentDate, stamp: Date): ReadonlyArray<string> => [
   "BEGIN:VEVENT",
   `UID:${listing.id}-${kind}@labtrackr`,
@@ -68,24 +86,26 @@ const eventLines = (listing: CalendarListing, { kind, date }: CurrentDate, stamp
   `DESCRIPTION:${escapeText(`Official page: ${listing.link}\nCheck the official page before relying on this date.`)}`,
   `URL:${listing.link}`,
   "TRANSP:TRANSPARENT",
+  ...alarmsFor(kind, listing.title).flatMap(alarmLines),
   "END:VEVENT",
 ];
+
+export const buildCalendarFor = (input: {
+  readonly listings: ReadonlyArray<CalendarListing>;
+  readonly today: string;
+  readonly stamp: Date;
+}): string | null => {
+  const { listings, today, stamp } = input;
+  const events = listings.flatMap((listing) =>
+    currentDates(listing, today).flatMap((date) => eventLines(listing, date, stamp)),
+  );
+  if (events.length === 0) return null;
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//labtrackr//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"];
+  return lines.map(foldLine).join(CRLF) + CRLF;
+};
 
 export const buildCalendar = (input: {
   readonly listing: CalendarListing;
   readonly today: string;
   readonly stamp: Date;
-}): string | null => {
-  const { listing, today, stamp } = input;
-  const dates = currentDates(listing, today);
-  if (dates.length === 0) return null;
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//labtrackr//EN",
-    "CALSCALE:GREGORIAN",
-    ...dates.flatMap((date) => eventLines(listing, date, stamp)),
-    "END:VCALENDAR",
-  ];
-  return lines.map(foldLine).join(CRLF) + CRLF;
-};
+}): string | null => buildCalendarFor({ listings: [input.listing], today: input.today, stamp: input.stamp });
