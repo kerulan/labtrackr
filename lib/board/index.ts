@@ -21,5 +21,15 @@ export {
 } from "./labels";
 export { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, isLastCycle, moreFromOrganisation, nextSort } from "./rows";
 export type { Band, BandChoice, BoardRow, Filters, Sort, SortKey } from "./rows";
-export { TRACKER_STAGES, isStage, parseTracker, serialiseTracker, setStage, stageFor } from "./tracker";
+export {
+  TRACKER_STAGES,
+  decodeTracker,
+  encodeTracker,
+  isStage,
+  mergeTrackers,
+  parseTracker,
+  serialiseTracker,
+  setStage,
+  stageFor,
+} from "./tracker";
 export type { Stage, Tracker } from "./tracker";

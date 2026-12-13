@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi, onTestFinished } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { decodeTracker, encodeTracker } from "@/lib/board";
+import type { Tracker } from "@/lib/board";
 import type { Listing } from "@/lib/data";
 import { Board } from "./Board";
 import { TRACKER_STORAGE_KEY } from "./use-tracker";
@@ -257,6 +259,117 @@ describe("Board", () => {
       expect(revokeObjectURL).not.toHaveBeenCalled();
       vi.runAllTimers();
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:labtrackr");
+    });
+  });
+
+  describe("moving the tracker between devices", () => {
+    const COPY = "Copy link to move your tracker to another device";
+
+    afterEach(() => {
+      window.history.replaceState(null, "", "/");
+    });
+
+    it("offers the copy button only once something is tracked", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.queryByRole("button", { name: COPY })).toBeNull();
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+      expect(screen.getByRole("button", { name: COPY })).not.toBeNull();
+    });
+
+    it("copies a link with the tracker in the hash and says so", async () => {
+      const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+      fireEvent.click(screen.getByRole("button", { name: COPY }));
+
+      expect(await screen.findByText("Link copied — open it on your other device.")).not.toBeNull();
+      expect(writeText).toHaveBeenCalledTimes(1);
+      const link = String(writeText.mock.calls[0]?.[0]);
+      expect(link.startsWith(`${window.location.origin}/#t=`)).toBe(true);
+      expect(decodeTracker(link.slice(link.indexOf("#t=") + 3))).toEqual({ other: "applied" });
+    });
+
+    it("falls back to a prompt holding the link, and does not claim it was copied, when the clipboard fails", async () => {
+      const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.reject(new Error("denied")));
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      const prompt = vi.spyOn(window, "prompt").mockImplementation(() => null);
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });
+      fireEvent.click(screen.getByRole("button", { name: COPY }));
+
+      await waitFor(() => expect(prompt).toHaveBeenCalledWith(expect.any(String), expect.stringContaining("/#t=")));
+      expect(screen.queryByText("Link copied — open it on your other device.")).toBeNull();
+    });
+
+    const openLink = (tracker: Tracker): void => {
+      window.location.hash = `t=${encodeTracker(tracker)}`;
+    };
+
+    it("offers to import a link's listings, counting only those on the board", () => {
+      openLink({ open: "offer", other: "applied", gone: "interested" });
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.getByText("Import 2 tracked listings from this link?")).not.toBeNull();
+    });
+
+    it("merges only the link's known listings into the saved tracker on Import, removes the hash and confirms", () => {
+      window.localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify({ open: "interested", old: "applied" }));
+      openLink({ open: "offer", gone: "interested" });
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+      expect(JSON.parse(window.localStorage.getItem(TRACKER_STORAGE_KEY) ?? "{}")).toEqual({
+        open: "offer",
+        old: "applied",
+      });
+      expect(window.location.hash).toBe("");
+      expect(screen.getByText("Imported 1 listing.")).not.toBeNull();
+      expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
+      expect((screen.getByLabelText("My status for Alpha summer scheme") as HTMLSelectElement).value).toBe("offer");
+    });
+
+    it("leaves the saved tracker alone on Dismiss and removes the hash", () => {
+      window.localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify({ open: "interested" }));
+      openLink({ open: "offer" });
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+      expect(window.localStorage.getItem(TRACKER_STORAGE_KEY)).toBe(JSON.stringify({ open: "interested" }));
+      expect(window.location.hash).toBe("");
+      expect(screen.queryByText(/Import \d+ tracked/)).toBeNull();
+    });
+
+    it("silently removes a valid link whose listings are all unknown", () => {
+      openLink({ gone: "interested", missing: "offer" });
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
+      expect(window.location.hash).toBe("");
+    });
+
+    it("does not say it imported when the save failed", () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("blocked");
+      });
+      openLink({ open: "offer" });
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+      expect(screen.queryByText(/^Imported/)).toBeNull();
+      expect(screen.getByText(/Couldn't save your tracker/)).not.toBeNull();
+    });
+
+    it("silently removes a hash that is not a valid tracker", () => {
+      window.location.hash = "t=%%%garbage";
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
+      expect(window.location.hash).toBe("");
+    });
+
+    it("ignores other hashes", () => {
+      window.location.hash = "section";
+      render(<Board listings={listings} today={TODAY} />);
+      expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
+      expect(window.location.hash).toBe("#section");
     });
   });
 });
