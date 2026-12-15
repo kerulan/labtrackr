@@ -11,5 +11,6 @@ Format: date, decision, why, alternatives rejected.
 - 2026-12-12: Vercel env vars set for Production only; previews use the offline CSVs.
 - 2026-12-13: No LinkedIn link in the site footer. Why: traffic goes CV/LinkedIn -> site, not the reverse; GitHub link and README credit are enough.
 - 2026-12-13: MRC CBU (neuro) first held back because the official page only shows the 2025 round. 2026-12-15: listed as Dates TBC on Miguel's approval; the notes say no new round is announced.
+- 2026-12-15: Duplicate check before adding listings: BPS, EPS and Anatomical Society were re-added under new ids by mistake (PR #23) and removed; the original ids were kept because links and trackers use them. Check the Sheet for the organisation name before adding a row.
 - 2026-12-13: Tracker moves between devices with a copy-link (tracker in the URL fragment, never sent to the server; analytics strips it) instead of accounts. No sign-up, no personal data stored.
 - 2026-12-13: Page check only reports changes (a GitHub issue); it never edits listings. Dates still go in the Sheet by hand after checking the official page.
