@@ -24,8 +24,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/listing/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { listing } = await findListing(id);
-  if (!listing) return { title: "Listing not found · labtrackr" };
-  const title = `${listing.title} · labtrackr`;
+  if (!listing) return { title: "Listing not found · LabTrackr" };
+  const title = `${listing.title} · LabTrackr`;
   return {
     title,
     ...pagePreview({ title, description: listingDescription(listing), path: `/listing/${listing.id}` }),

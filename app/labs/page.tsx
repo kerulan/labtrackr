@@ -3,7 +3,7 @@ import { LabsTable } from "@/components/labs";
 import { loadLabs } from "@/lib/data";
 import { pagePreview } from "@/lib/preview";
 
-const TITLE = "Labs · labtrackr";
+const TITLE = "Labs · LabTrackr";
 
 export const metadata: Metadata = {
   title: TITLE,

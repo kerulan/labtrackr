@@ -13,7 +13,7 @@ async function LiveBoard() {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6">
-      <h1 className="text-2xl font-semibold tracking-tight">labtrackr</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">LabTrackr</h1>
       <p className="mb-5 mt-1 text-zinc-600 dark:text-zinc-400">
         Science internships, bursaries and research placements for UK biology undergraduates, with open and close
         dates checked against each listing&apos;s source page.

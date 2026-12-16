@@ -28,7 +28,7 @@ const listing = (overrides: Partial<Listing> = {}): Listing => ({
 
 describe("listingDescription", () => {
   it("names the organisation, whether it is funded and where it is", () => {
-    expect(listingDescription(listing())).toBe("Imperial College London. Funded. London. Open and close dates on labtrackr.");
+    expect(listingDescription(listing())).toBe("Imperial College London. Funded. London. Open and close dates on LabTrackr.");
   });
 
   it("says funding varies when the sheet says Varies", () => {
@@ -41,7 +41,7 @@ describe("listingDescription", () => {
 
   it("leaves out funding and location when they are blank or unrecognised", () => {
     expect(listingDescription(listing({ funded: "", location: "" }))).toBe(
-      "Imperial College London. Open and close dates on labtrackr.",
+      "Imperial College London. Open and close dates on LabTrackr.",
     );
     expect(listingDescription(listing({ funded: "maybe" }))).not.toContain("maybe");
   });
