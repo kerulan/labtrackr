@@ -10,4 +10,5 @@ Format: date, issue, workaround.
 - 2026-12-12: When text is truncated before sending to workers, count how many items hit the limit (293 of 546 bios were cut at 1,800 characters and had to be redone).
 - 2026-12-12: Preview server: use the `labtrackr` entry in ~/Desktop/.claude/launch.json (it sets Node's PATH via zsh).
 - 2026-12-13: Imperial UROP bursary rates (£441/week, £500/week max) sit in collapsed sections; not re-confirmed on 13 Dec.
-- 2026-12-13: Pushing a `.github/workflows/` file fails ("refusing to allow an OAuth App to create or update workflow ... without `workflow` scope"). Miguel must run `gh auth refresh -s workflow` once (browser sign-in), then push.
+- 2026-12-13: Pushing a `.github/workflows/` file fails ("refusing to allow an OAuth App to create or update workflow ... without `workflow` scope"). Miguel must run `gh auth refresh -s workflow` once (browser sign-in), then push. Fixed 2026-12-16: token now has the `workflow` scope.
+- 2026-12-15: `data/listings.csv` uses CRLF line endings; rows appended with LF make papaparse merge lines. Match CRLF when appending.
