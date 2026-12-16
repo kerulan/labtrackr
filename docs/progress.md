@@ -11,7 +11,6 @@
 - 2026-12-13 (evening): calendar reminders + export of all tracked deadlines (PR #19); tracker transfer link, analytics drops the URL fragment (PR #20); page check script for changed official pages (PR #21).
 
 ## In progress
-- 5 neuro/physiology listings verified in the browser on 13 Dec, waiting for Miguel's OK (`~/Projects/labtrackr-research-12dec/neuro_staged_13dec.csv`).
 - Otherwise paused for Miguel's exams (11 and 13 Jan 2027).
 
 ## Next
