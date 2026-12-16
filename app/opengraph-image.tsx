@@ -23,7 +23,7 @@ export default function Image() {
         }}
       >
         <div style={{ width: 120, height: 16, background: ACCENT, marginBottom: 48 }} />
-        <div style={{ fontSize: 176, fontWeight: 700, letterSpacing: -6, lineHeight: 1 }}>labtrackr</div>
+        <div style={{ fontSize: 176, fontWeight: 700, letterSpacing: -6, lineHeight: 1 }}>LabTrackr</div>
         <div style={{ fontSize: 48, color: "#3f3f46", marginTop: 40, lineHeight: 1.25, maxWidth: 960 }}>
           Science internships &amp; research placements for UK biology undergrads
         </div>

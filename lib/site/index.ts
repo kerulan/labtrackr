@@ -8,7 +8,7 @@ type Site = {
 };
 
 export const SITE: Site = {
-  name: "labtrackr",
+  name: "LabTrackr",
   url: "https://labtrackr.vercel.app",
   githubUrl: "https://github.com/kerulan/labtrackr",
   authorGithubUrl: "https://github.com/kerulan",
