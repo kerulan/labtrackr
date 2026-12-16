@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: SITE.name,
   ...pagePreview({ title: SITE.name, description: DESCRIPTION, path: "/" }),
+  // Google Search Console ownership check (public value, not a secret).
+  verification: { google: "-tWQklAArmYBuvhI1og4h3LbNeMDAhO5Dij0FVR8JNM" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
