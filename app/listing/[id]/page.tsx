@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Facts, ListingHeader, MoreFromOrganisation, Provenance, StatusCard } from "@/components/listing";
+import { ApplicationCard, Facts, ListingHeader, MoreFromOrganisation, Provenance, StatusCard } from "@/components/listing";
 import { moreFromOrganisation } from "@/lib/board";
 import { loadListings } from "@/lib/data";
 import type { Listing } from "@/lib/data";
@@ -58,6 +58,7 @@ export default async function ListingPage({ params }: PageProps<"/listing/[id]">
           </Suspense>
         </div>
         <div className="space-y-6 lg:col-start-1 lg:row-start-1">
+          <ApplicationCard id={listing.id} title={listing.title} type={listing.type} />
           <Facts listing={listing} />
           <MoreFromOrganisation organisation={listing.organisation} others={moreFromOrganisation(listings, listing)} />
         </div>

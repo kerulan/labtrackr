@@ -48,6 +48,7 @@ export function CopyTrackerLink({ tracker }: Props) {
       <button type="button" onClick={onClick} className="rounded font-medium text-accent underline underline-offset-2">
         Copy link to move your tracker to another device
       </button>
+      <span>The link carries your statuses only; checklists stay in this browser.</span>
       <span role="status">{copied ? "Link copied — open it on your other device." : ""}</span>
     </div>
   );
