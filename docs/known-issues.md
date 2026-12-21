@@ -12,3 +12,5 @@ Format: date, issue, workaround.
 - 2026-12-13: Imperial UROP bursary rates (£441/week, £500/week max) sit in collapsed sections; not re-confirmed on 13 Dec.
 - 2026-12-13: Pushing a `.github/workflows/` file fails ("refusing to allow an OAuth App to create or update workflow ... without `workflow` scope"). Miguel must run `gh auth refresh -s workflow` once (browser sign-in), then push. Fixed 2026-12-16: token now has the `workflow` scope.
 - 2026-12-15: `data/listings.csv` uses CRLF line endings; rows appended with LF make papaparse merge lines. Match CRLF when appending.
+- 2026-12-21: pasteur.fr refuses Claude's in-app browser and icr.ac.uk shows a human check. We don't get around these; Miguel opens them by hand. Crick, LMB and the Genetics Society load fine in the in-app browser.
+- 2026-12-21: daad.de redirects to daad-interim.de because DAAD took its sites offline after a cyber attack on 17 Dec. Re-check the `daad-rise` link in January.
