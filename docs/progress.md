@@ -11,12 +11,10 @@
 - 2026-12-13 (evening): calendar reminders + export of all tracked deadlines (PR #19); tracker transfer link, analytics drops the URL fragment (PR #20); page check script for changed official pages (PR #21).
 
 - 2026-12-21: v2 plan saved (PR #31). Application checklist (PR #32): suggested steps by listing type on each listing's page, progress on the board, saved in the browser.
+- 2026-12-21: Miguel approved the issue #30 date changes and listings batch 1 (14 new); Sheet and offline copy now have 48 listings.
 
 ## In progress
-- Version 2 (`docs/PLAN-V2.md`), started 21 Dec 2026. Waiting for Miguel's yes on two lists, both kept outside the repo until approved (nothing is in the Sheet yet):
-  - Five Sheet changes from issue #30. Most urgent: Oxford Nanopore closes 8 Jan 2027; the Imperial UROP bursary is open and closes 8 Feb 2027 (Natural Sciences).
-  - Listings batch 1: 14 new rows, 5 of them open to first-years.
-- After his yes: update the Sheet and `data/listings.csv` (CRLF), then close issue #30. Next build: PI finder (plan step 4).
+- Version 2 (`docs/PLAN-V2.md`), started 21 Dec 2026. Next build: PI finder (plan step 4). Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
 
 ## Next
 - Miguel: share the link with Sam and a few bio friends; collect one piece of feedback each.
