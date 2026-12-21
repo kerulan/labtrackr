@@ -205,6 +205,7 @@ Project-specific context (what labtrackr is, data-honesty rules, listing schema,
 |---|---|
 | `docs/PROJECT.md` | Project context, data rules, schema, status logic |
 | `docs/PLAN.md` | Approved v1 build plan and timeline |
+| `docs/PLAN-V2.md` | Approved version 2 plan (Dec 2026 to Jan 2027): what is being built now |
 | `docs/RESEARCH-NOTES.md` | Unverified sources, coverage gaps |
 | `docs/PREFLIGHT-9-DEC.md` | Setup checklist |
 | `docs/DEPLOY.md` | How to deploy to Vercel and check the live site |

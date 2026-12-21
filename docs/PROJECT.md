@@ -40,7 +40,8 @@ Paused for Miguel's exams (11 and 13 Jan 2027). Pick up after that: see "Upkeep"
 ## Collaboration
 Work on a branch and open a pull request into `main`; don't push straight to `main`. Pull before you start a session.
 - **Review rule until v1 ships (Miguel, 11 Dec 2026):** Claude reviews its own PRs (diff, tests, typecheck, lint, build) and merges them; Sam is not asked to review.
-- **After v1:** every PR needs the *other* person's approval before merging. Claude's/Miguel's PRs are reviewed by Sam (`s-stevenson2025`); Sam's PRs are reviewed by Miguel (`kerulan`).
+- **Temporary rule, 21 Dec 2026 to 13 Jan 2027 inclusive:** Claude reviews and merges its own PRs while Miguel revises for exams (see `decisions.md`).
+- **Otherwise (from 14 Jan 2027):** every PR needs the *other* person's approval before merging. Claude's/Miguel's PRs are reviewed by Sam (`s-stevenson2025`); Sam's PRs are reviewed by Miguel (`kerulan`).
 - Keep PRs small, one change each, so reviews are quick.
 
 ## Stack

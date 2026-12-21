@@ -6,6 +6,7 @@ Written-down decisions and context, for anyone (human or Claude) starting with n
 |---|---|---|
 | `PROJECT.md` | What labtrackr is, data rules, schema, status logic, collaboration rules | Lives here only |
 | `PLAN.md` | Approved v1 build plan (from the 4 Dec kick-off quiz) | First written at `~/.claude/plans/snug-tumbling-torvalds-…md` on Miguel's Mac. **This copy is now the one to edit**, and the original is frozen. |
+| `PLAN-V2.md` | Approved version 2 plan (21 Dec 2026 quiz) | First written in `~/.claude/plans/` on Miguel's Mac. **This copy is now the one to edit**, and the original is frozen. |
 | `RESEARCH-NOTES.md` | Sources that still need checking by hand, coverage gaps, schema changes | Moved from `~/Projects/labtrackr-research/` (retired) |
 | `PREFLIGHT-9-DEC.md` | Setup checklist (Node, GitHub, Vercel, Sheet, Form) | Moved from `~/Projects/labtrackr-research/` (retired) |
 | `BRIEF.md` | One-page summary for collaborators | Snapshot of the Claude Docs page "labtrackr: project brief". **Edit the doc, then refresh this copy.** |

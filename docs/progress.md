@@ -11,7 +11,7 @@
 - 2026-12-13 (evening): calendar reminders + export of all tracked deadlines (PR #19); tracker transfer link, analytics drops the URL fragment (PR #20); page check script for changed official pages (PR #21).
 
 ## In progress
-- Otherwise paused for Miguel's exams (11 and 13 Jan 2027).
+- Version 2 (`docs/PLAN-V2.md`), started 21 Dec 2026: re-checking dates from issue #30, then the application checklist, then the first listings batch.
 
 ## Next
 - Miguel: share the link with Sam and a few bio friends; collect one piece of feedback each.
