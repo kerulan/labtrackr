@@ -5,6 +5,7 @@ import { NO_FILTERS, STATUS_KINDS, arrangeRows, buildRows, fieldsIn, filterRows,
 import type { BandChoice, Filters, Sort, SortKey } from "@/lib/board";
 import type { Listing } from "@/lib/data";
 import type { StatusKind } from "@/lib/status";
+import { useChecklists } from "@/components/checklist";
 import { BoardControls } from "./BoardControls";
 import { BoardTable } from "./BoardTable";
 import { ImportBanner } from "./ImportBanner";
@@ -27,6 +28,7 @@ export function Board({ listings, today }: Props) {
   const [sort, setSort] = useState<Sort>(null);
   const [choices, setChoices] = useState<Choices>({});
   const { tracker, changeStage, importTracker, saveFailed } = useTracker();
+  const { checklists } = useChecklists();
 
   const rows = useMemo(() => buildRows(listings, today), [listings, today]);
   const fieldOptions = useMemo(() => fieldsIn(listings), [listings]);
@@ -64,6 +66,7 @@ export function Board({ listings, today }: Props) {
         folded={folded}
         sort={sort}
         tracker={tracker}
+        checklists={checklists}
         onSort={(key: SortKey) => setSort((current) => nextSort(current, key))}
         onToggleBand={toggleBand}
         onChangeStage={changeStage}

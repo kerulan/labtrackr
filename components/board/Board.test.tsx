@@ -372,4 +372,21 @@ describe("Board", () => {
       expect(window.location.hash).toBe("#section");
     });
   });
+
+  it("shows checklist progress for tracked listings only", () => {
+    window.localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify({ open: "interested" }));
+    window.localStorage.setItem(
+      "labtrackr:checklist:v1",
+      JSON.stringify({ open: [{ id: "cv", label: "Update your CV", done: true }, { id: "own-1", label: "Ask", done: false }] }),
+    );
+    render(<Board listings={listings} today={TODAY} />);
+    expect(screen.getByText("1 of 2 steps done")).not.toBeNull();
+    expect(screen.getAllByText(/steps done$/)).toHaveLength(1);
+  });
+
+  it("says the move link carries stages, not checklists", () => {
+    window.localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify({ open: "interested" }));
+    render(<Board listings={listings} today={TODAY} />);
+    expect(screen.getByText(/checklists stay in this browser/i)).not.toBeNull();
+  });
 });
