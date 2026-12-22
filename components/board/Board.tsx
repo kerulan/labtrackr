@@ -9,6 +9,7 @@ import { useChecklists } from "@/components/checklist";
 import { BoardControls } from "./BoardControls";
 import { BoardTable } from "./BoardTable";
 import { ImportBanner } from "./ImportBanner";
+import { SubscribeCalendar } from "./SubscribeCalendar";
 import { TrackedCalendar } from "./TrackedCalendar";
 import { CopyTrackerLink } from "./TrackerLink";
 import { useTracker } from "./use-tracker";
@@ -61,6 +62,7 @@ export function Board({ listings, today }: Props) {
       <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
         {`Showing ${shown.length} of ${rows.length}`}
       </p>
+      <SubscribeCalendar filters={filters} />
       <BoardTable
         bands={bands}
         folded={folded}

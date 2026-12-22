@@ -39,7 +39,7 @@ export const foldLine = (line: string): string => {
   return pieces.map((piece) => piece.text).join(`${CRLF} `);
 };
 
-const escapeText = (text: string): string =>
+export const escapeText = (text: string): string =>
   text
     .replaceAll("\\", "\\\\")
     .replaceAll(";", "\\;")
@@ -90,18 +90,23 @@ const eventLines = (listing: CalendarListing, { kind, date }: CurrentDate, stamp
   "END:VEVENT",
 ];
 
-export const buildCalendarFor = (input: {
+type EventsInput = {
   readonly listings: ReadonlyArray<CalendarListing>;
   readonly today: string;
   readonly stamp: Date;
-}): string | null => {
-  const { listings, today, stamp } = input;
-  const events = listings.flatMap((listing) =>
-    currentDates(listing, today).flatMap((date) => eventLines(listing, date, stamp)),
-  );
-  if (events.length === 0) return null;
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//labtrackr//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"];
-  return lines.map(foldLine).join(CRLF) + CRLF;
+};
+
+export const eventsFor = ({ listings, today, stamp }: EventsInput): ReadonlyArray<string> =>
+  listings.flatMap((listing) => currentDates(listing, today).flatMap((date) => eventLines(listing, date, stamp)));
+
+export const calendarText = (events: ReadonlyArray<string>, extraHeaders: ReadonlyArray<string> = []): string => {
+  const headers = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//labtrackr//EN", "CALSCALE:GREGORIAN", ...extraHeaders];
+  return [...headers, ...events, "END:VCALENDAR"].map(foldLine).join(CRLF) + CRLF;
+};
+
+export const buildCalendarFor = (input: EventsInput): string | null => {
+  const events = eventsFor(input);
+  return events.length === 0 ? null : calendarText(events);
 };
 
 export const buildCalendar = (input: {

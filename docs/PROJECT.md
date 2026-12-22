@@ -76,7 +76,7 @@ Rules:
 Default sort: Closing soon → Open → Opening soon → Upcoming → Expected → Rolling → TBC → Closed, then by closing date within each group.
 
 ## v1 features
-Board with search, filters (field, type, year, funded, status) and sortable columns. Labs tab. A detail page per listing. `.ics` download. A tracker saved in the browser (localStorage: Interested, Applied, Interview, Offer, Rejected). An application checklist per tracked listing (suggested steps, also browser-only, under `labtrackr:checklist:v1`; the move-device link does not carry it). On Labs: topic search with related words, a PI shortlist with private notes (browser-only, `labtrackr:shortlist:v1`) and a PubMed search link. A "Suggest a listing" link to a Google Form. "Built by Miguel" footer linking to LinkedIn and GitHub, with no Imperial branding.
+Board with search, filters (field, type, year, funded, status) and sortable columns. Labs tab. A detail page per listing. `.ics` download. A tracker saved in the browser (localStorage: Interested, Applied, Interview, Offer, Rejected). An application checklist per tracked listing (suggested steps, also browser-only, under `labtrackr:checklist:v1`; the move-device link does not carry it). On Labs: topic search with related words, a PI shortlist with private notes (browser-only, `labtrackr:shortlist:v1`) and a PubMed search link. A calendar feed people can subscribe to (`/calendar.ics`, filtered by field, type and year). A "Suggest a listing" link to a Google Form. "Built by Miguel" footer linking to LinkedIn and GitHub, with no Imperial branding.
 Laptop-first table layout, which must still work on phones.
 
 ## Working style
