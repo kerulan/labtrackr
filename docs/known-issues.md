@@ -14,3 +14,4 @@ Format: date, issue, workaround.
 - 2026-12-15: `data/listings.csv` uses CRLF line endings; rows appended with LF make papaparse merge lines. Match CRLF when appending.
 - 2026-12-21: pasteur.fr refuses Claude's in-app browser and icr.ac.uk shows a human check. We don't get around these; Miguel opens them by hand. Crick, LMB and the Genetics Society load fine in the in-app browser.
 - 2026-12-21: daad.de redirects to daad-interim.de because DAAD took its sites offline after a cyber attack on 17 Dec. Re-check the `daad-rise` link in January.
+- 2026-12-22: The Labs sheet lists one PI as "UNKNOWN Candice Roufosse" (title missing when collected). Check the title on the official profile, then fix the Sheet and `data/labs-imperial-medicine.csv`.

@@ -101,6 +101,89 @@ describe("filterLabs", () => {
   });
 });
 
+describe("topic search", () => {
+  const search = (rows: ReadonlyArray<Lab>, query: string) => idsOf(filterLabs(rows, { query, field: "" }));
+  const about = (id: string, researchSummary: string, overrides: Partial<Lab> = {}) =>
+    makeLab({ id, piName: `Dr ${id.toUpperCase()}`, labName: "", section: "", researchSummary, ...overrides });
+
+  it("needs every word, in any order and across different columns", () => {
+    expect(search(labs, "pseudomonas bacteria")).toEqual(["b"]);
+    expect(search(labs, "sensing hammersmith quorum")).toEqual(["b"]);
+    expect(search(labs, "quorum beaks")).toEqual([]);
+  });
+
+  it("searches the field tags by the name shown on the page", () => {
+    const rows = [about("one", "Heart rhythm"), about("two", "Tiny molecules", { fields: ["neuro"] })];
+    expect(search(rows, "neuroscience")).toEqual(["two"]);
+  });
+
+  it("finds related words, listed after labs that use the word itself", () => {
+    const rows = [
+      about("related", "How neurons talk"),
+      about("other", "Kidney disease"),
+      about("adjective", "Synaptic plasticity"),
+      about("literal", "How a synapse forms"),
+    ];
+    expect(search(rows, "synapse")).toEqual(["literal", "related", "adjective"]);
+  });
+
+  it("finds two-word related phrases", () => {
+    expect(search([about("edit", "Genome editing in mosquitoes"), about("no", "Editing films")], "CRISPR")).toEqual(["edit"]);
+  });
+
+  it("treats a typed phrase as one topic, but not its separate words", () => {
+    const rows = [about("crispr", "CRISPR in mosquitoes"), about("gene", "One gene")];
+    expect(search(rows, "gene editing")).toEqual(["crispr"]);
+    expect(search(rows, "gene")).toEqual(["gene"]);
+  });
+
+  it("does not confuse a short topic such as AI with longer words", () => {
+    const rows = [about("airway", "Airway disease"), about("learning", "Machine learning for scans")];
+    expect(search(rows, "AI")).toEqual(["airway", "learning"]);
+    expect(search(rows, "airway")).toEqual(["airway"]);
+    expect(search([about("aim", "Aiming to help")], "machine learning")).toEqual([]);
+  });
+
+  it("matches British and American spellings", () => {
+    expect(search([about("uk", "Tumour growth")], "tumor")).toEqual(["uk"]);
+  });
+
+  it("ignores a plural ending, but not in words that only look plural", () => {
+    expect(search([about("one", "Biofilm growth")], "biofilms")).toEqual(["one"]);
+    expect(search([about("one", "Viru")], "virus")).toEqual([]);
+  });
+
+  it("treats hyphens, apostrophes and accents as the reader would", () => {
+    const rows = [about("one", "Uses cryo-EM", { piName: "Dr Régis O'Regan-Smith" })];
+    expect(search(rows, "cryo em")).toEqual(["one"]);
+    expect(search(rows, "regis o’regan smith")).toEqual(["one"]);
+  });
+
+  it("puts a PI's name first, then whole words, then word beginnings", () => {
+    const rows = [
+      about("begins", "Heartbeats"),
+      about("tag", "Vessels", { department: "Heart Institute" }),
+      about("whole", "The heart"),
+      about("name", "Vessels", { piName: "Dr Amy Heart" }),
+    ];
+    expect(search(rows, "heart")).toEqual(["name", "whole", "begins", "tag"]);
+  });
+
+  it("finds a long word inside another word, but not a short one", () => {
+    const rows = [about("one", "Neuroimmunity after a transplant")];
+    expect(search(rows, "immunity")).toEqual(["one"]);
+    expect(search(rows, "plant")).toEqual([]);
+  });
+
+  it("ignores small joining words", () => {
+    expect(search([about("one", "Evolution, beaks")], "evolution of the beaks")).toEqual(["one"]);
+  });
+
+  it("keeps the original order when labs match equally well", () => {
+    expect(search([about("z", "Malaria"), about("a", "Malaria")], "malaria")).toEqual(["z", "a"]);
+  });
+});
+
 describe("labFields", () => {
   it("lists each field tag once, sorted, with no blanks", () => {
     expect(labFields(labs)).toEqual(["cell-developmental", "evolution", "infection-immunity", "microbiology", "neuro"]);
