@@ -15,9 +15,10 @@
 - 2026-12-22: Labs topic search: matches every word typed, includes field tags and related words, best matches first (rules in `lib/labs/`). Checked with 10 trial searches read by hand.
 - 2026-12-22: PI shortlist on the Labs page (stage and private note, saved in the browser) and a PubMed "Papers" link per PI. The link was tried on 38 PIs and found papers for 37.
 - 2026-12-22: Calendar feed at `/calendar.ics` with Apple and Google subscribe buttons on the board. Dates compared with the live Sheet for six filter combinations: all match. Not yet tried inside a real calendar app (Miguel to click Subscribe once).
+- 2026-12-22: What's new page (`/new`) for the last 30 days, fed by two optional Sheet columns, `added` and `update_note`. Also fixed the menu links, which were nearly invisible in dark mode.
 
 ## In progress
-- Version 2 (`docs/PLAN-V2.md`). Next build: What's new page (plan step 6). Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
+- Version 2 (`docs/PLAN-V2.md`). All features before 14 Jan are built; the `added` and `update_note` columns are waiting for Miguel's yes. Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
 
 ## Next
 - Miguel: share the link with Sam and a few bio friends; collect one piece of feedback each.

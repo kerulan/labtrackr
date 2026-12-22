@@ -20,3 +20,4 @@ Format: date, decision, why, alternatives rejected.
 - 2026-12-21: First new feature is an application checklist with suggested steps by listing type, saved in the browser. Then the PI finder (topic search, shortlist with notes, recent-papers link), a calendar feed and a What's new page. UCL and King's PIs wait until 14 Jan 2027.
 - 2026-12-21: Deadline alerts come from a calendar feed people subscribe to. Rejected: emails, accounts and any stored personal data. The feed follows filters, not the tracker, because tracker choices would have to be sent to the server.
 - 2026-12-21: Claude checks changed official pages each week and Miguel confirms the edits. Drop this if it becomes too much; remove weak listings instead of leaving old dates up.
+- 2026-12-22: Typos in the `added` and `update_note` columns are ignored instead of rejecting the row. Why: they only feed the What's new page, and a typo there must never hide a real listing.

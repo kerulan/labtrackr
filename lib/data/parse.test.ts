@@ -65,8 +65,32 @@ describe("parseListingsCsv", () => {
         thirdParty: false,
         notes: "Members only",
         years: [],
+        added: "",
+        update: null,
       },
     ]);
+  });
+
+  describe("added and update_note", () => {
+    const newsRow = (overrides: ListingRow) =>
+      parseListingsCsv(csvWith(`${LISTING_HEADER_WITH_YEARS},added,update_note`, [listingRow(overrides)]));
+
+    it("reads the day a listing was added, and a dated note about its latest change", () => {
+      const { listings } = newsRow({ added: "2026-12-21", update_note: "2027-01-06: Deadline confirmed: 10 February" });
+      expect(listings[0]?.added).toBe("2026-12-21");
+      expect(listings[0]?.update).toEqual({ date: "2027-01-06", text: "Deadline confirmed: 10 February" });
+    });
+
+    it.each([
+      { added: "", update_note: "" },
+      { added: "21 December", update_note: "Deadline confirmed" },
+      { added: "2026-02-30", update_note: "2026-02-30: Deadline confirmed" },
+      { added: "soon", update_note: "2027-01-06:   " },
+    ])("ignores $added / $update_note but keeps the listing on the site", (overrides) => {
+      const { listings, rejected } = newsRow(overrides);
+      expect(rejected).toEqual([]);
+      expect(listings[0]).toMatchObject({ added: "", update: null });
+    });
   });
 
   describe("years", () => {
