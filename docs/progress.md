@@ -17,9 +17,10 @@
 - 2026-12-22: Calendar feed at `/calendar.ics` with Apple and Google subscribe buttons on the board. Dates compared with the live Sheet for six filter combinations: all match. Not yet tried inside a real calendar app (Miguel to click Subscribe once).
 - 2026-12-22: What's new page (`/new`) for the last 30 days, fed by two optional Sheet columns, `added` and `update_note`. Also fixed the menu links, which were nearly invisible in dark mode.
 - 2026-12-22: Listings batch 2 (neuro and widening participation, 14 new) approved by Miguel; 62 listings.
+- 2026-12-22: Listings batch 3 (other UK universities, 15 new, 9 open to first-years) approved by Miguel; 77 listings.
 
 ## In progress
-- Version 2 (`docs/PLAN-V2.md`). All features before 14 Jan are built, and the `added` and `update_note` columns are in the Sheet. Fill in `added` for every new row, and `update_note` for every change worth telling people. Next listings: batch 3, other UK universities; then batch 4, biotech. Still to try: BSAC (page not found), British Ecological Society summer school (server error), Physiological Society (human check). No UK neurotech company had a 2027 internship advert on 22 Dec, so look again in February.
+- Version 2 (`docs/PLAN-V2.md`). All features before 14 Jan are built, and the `added` and `update_note` columns are in the Sheet. Fill in `added` for every new row, and `update_note` for every change worth telling people. Next listings: batch 4, biotech and research institutes (Rothamsted, Quadram, Roslin, Pirbright, James Hutton one by one). Still to try: BSAC (page not found), British Ecological Society summer school (server error), Physiological Society (human check). No UK neurotech company had a 2027 internship advert on 22 Dec, so look again in February.
 
 ## Next
 - Miguel: share the link with Sam and a few bio friends; collect one piece of feedback each.
