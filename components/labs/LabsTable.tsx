@@ -17,7 +17,8 @@ export function LabsTable({ labs }: Props) {
   const [query, setQuery] = useState("");
   const [field, setField] = useState("");
   const visible = filterLabs(labs, { query, field });
-  const countText = `Showing ${visible.length} of ${labs.length}`;
+  const isSearching = query.trim() !== "";
+  const countText = `Showing ${visible.length} of ${labs.length}${isSearching && visible.length > 1 ? ", best matches first" : ""}`;
   const fields = labFields(labs);
 
   return (
@@ -29,7 +30,7 @@ export function LabsTable({ labs }: Props) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="PI, lab, research or department"
+            placeholder="Topic, PI or department"
             className="w-72 rounded border border-zinc-300 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-700"
           />
         </label>
@@ -52,6 +53,12 @@ export function LabsTable({ labs }: Props) {
           {countText}
         </p>
       </div>
+      {isSearching ? (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Also finds closely related words, so &quot;synapse&quot; finds &quot;neuron&quot; too. Summaries are one line long: check
+          the lab page.
+        </p>
+      ) : null}
       <div
         role="region"
         aria-label="Labs table"
@@ -94,7 +101,7 @@ export function LabsTable({ labs }: Props) {
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={COLUMN_COUNT} className="px-3 py-6 text-center text-zinc-600 dark:text-zinc-400">
-                  No labs match these filters.
+                  No labs match these filters. Try fewer words, or a broader topic.
                 </td>
               </tr>
             ) : (

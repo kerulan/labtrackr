@@ -12,6 +12,7 @@
 
 - 2026-12-21: v2 plan saved (PR #31). Application checklist (PR #32): suggested steps by listing type on each listing's page, progress on the board, saved in the browser.
 - 2026-12-21: Miguel approved the issue #30 date changes and listings batch 1 (14 new); Sheet and offline copy now have 48 listings.
+- 2026-12-22: Labs topic search: matches every word typed, includes field tags and related words, best matches first (rules in `lib/labs/`). Checked with 10 trial searches read by hand.
 
 ## In progress
 - Version 2 (`docs/PLAN-V2.md`), started 21 Dec 2026. Next build: PI finder (plan step 4). Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
