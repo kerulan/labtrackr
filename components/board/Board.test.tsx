@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi, onTestFinished } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { decodeTracker, encodeTracker } from "@/lib/board";
 import type { Tracker } from "@/lib/board";
 import type { Listing } from "@/lib/data";
@@ -108,7 +108,7 @@ describe("Board", () => {
     fireEvent.click(screen.getByRole("button", { name: /Opportunity/ }));
     const header = screen.getByRole("columnheader", { name: /Opportunity/ });
     expect(header.getAttribute("aria-sort")).toBe("ascending");
-    const titles = screen.getAllByRole("link").map((link) => link.textContent);
+    const titles = within(screen.getByRole("table")).getAllByRole("link").map((link) => link.textContent);
     expect(titles.slice(0, 3)).toEqual(["Alpha summer scheme", "Beta placement", "Gamma studentship"]);
   });
 
@@ -388,5 +388,15 @@ describe("Board", () => {
     window.localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify({ open: "interested" }));
     render(<Board listings={listings} today={TODAY} />);
     expect(screen.getByText(/checklists stay in this browser/i)).not.toBeNull();
+  });
+
+  it("offers calendar links that follow the field, type and year filters, and says what they leave out", () => {
+    render(<Board listings={yearListings} today={TODAY} />);
+    const apple = () => screen.getByRole("link", { name: /Apple Calendar/ }).getAttribute("href");
+    expect(apple()).toBe("webcal://labtrackr.vercel.app/calendar.ics");
+    fireEvent.change(screen.getByLabelText("Your year"), { target: { value: "1" } });
+    expect(apple()).toBe("webcal://labtrackr.vercel.app/calendar.ics?year=1");
+    expect(screen.getByRole("link", { name: /Google Calendar/ }).getAttribute("href")).toContain("year%3D1");
+    expect(screen.getByText(/not your search, status, funded or tracker choices/)).not.toBeNull();
   });
 });
