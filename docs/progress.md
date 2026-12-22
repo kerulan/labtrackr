@@ -18,7 +18,7 @@
 - 2026-12-22: What's new page (`/new`) for the last 30 days, fed by two optional Sheet columns, `added` and `update_note`. Also fixed the menu links, which were nearly invisible in dark mode.
 
 ## In progress
-- Version 2 (`docs/PLAN-V2.md`). All features before 14 Jan are built; the `added` and `update_note` columns are waiting for Miguel's yes. Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
+- Version 2 (`docs/PLAN-V2.md`). All features before 14 Jan are built, and the `added` and `update_note` columns are in the Sheet. Fill in `added` for every new row, and `update_note` for every change worth telling people. Next listings: batch 2, neuro/neurotech; also try BSAC, British Lichen Society, British Phycological Society and the BES summer school.
 
 ## Next
 - Miguel: share the link with Sam and a few bio friends; collect one piece of feedback each.
