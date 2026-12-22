@@ -7,11 +7,14 @@ import { SITE } from "@/lib/site";
 const INTERNAL_LINKS: ReadonlyArray<{ readonly href: string; readonly label: string }> = [
   { href: "/", label: "Board" },
   { href: "/labs", label: "Labs" },
+  { href: "/new", label: "What's new" },
 ];
 
 const linkClass = (isCurrent: boolean): string =>
-  `rounded text-zinc-700 hover:text-zinc-950 hover:underline underline-offset-2 ${
-    isCurrent ? "font-semibold text-zinc-950 underline" : ""
+  `rounded underline-offset-2 hover:text-zinc-950 hover:underline dark:hover:text-white ${
+    isCurrent
+      ? "font-semibold text-zinc-950 underline dark:text-white"
+      : "text-zinc-700 dark:text-zinc-300"
   }`;
 
 export function SiteNav() {

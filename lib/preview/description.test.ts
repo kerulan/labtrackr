@@ -23,6 +23,8 @@ const listing = (overrides: Partial<Listing> = {}): Listing => ({
   thirdParty: false,
   notes: "",
   years: [],
+  added: "",
+  update: null,
   ...overrides,
 });
 

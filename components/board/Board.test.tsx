@@ -29,6 +29,8 @@ const makeListing = (overrides: Partial<Listing>): Listing => ({
   thirdParty: false,
   notes: "",
   years: [],
+  added: "",
+  update: null,
   ...overrides,
 });
 

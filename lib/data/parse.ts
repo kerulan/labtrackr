@@ -46,6 +46,22 @@ const yearList = z
     STUDY_YEARS.filter((year) => yearTokens(value).includes(String(year))),
   );
 
+/** These two columns only feed the What's new page, so a typo in them is ignored instead of hiding the listing. */
+const forgivingDate = z
+  .string()
+  .default("")
+  .pipe(trimmed)
+  .transform((value) => (isRealDate(value) ? value : ""));
+
+const datedNote = z
+  .string()
+  .default("")
+  .pipe(trimmed)
+  .transform((value) => {
+    const [, noteDate = "", text = ""] = /^(\d{4}-\d{2}-\d{2}):\s*([\s\S]+)$/.exec(value) ?? [];
+    return isRealDate(noteDate) ? { date: noteDate, text } : null;
+  });
+
 export const LISTING_TYPES = ["uni_scheme", "society_bursary", "international", "industry"] as const;
 
 const listingRowSchema = z
@@ -69,6 +85,8 @@ const listingRowSchema = z
     source_type: trimmed,
     notes: trimmed,
     years: yearList,
+    added: forgivingDate,
+    update_note: datedNote,
   })
   .transform((row) => ({
     id: row.id,
@@ -91,6 +109,8 @@ const listingRowSchema = z
     thirdParty: row.source_type.toLowerCase().startsWith("third-party"),
     notes: row.notes,
     years: row.years,
+    added: row.added,
+    update: row.update_note,
   }));
 
 const labRowSchema = z

@@ -24,6 +24,8 @@ const makeListing = (overrides: Partial<Listing> = {}): Listing => ({
   thirdParty: false,
   notes: "Supervisor applies.",
   years: [],
+  added: "",
+  update: null,
   ...overrides,
 });
 

@@ -55,12 +55,13 @@ Data comes from a Google Sheet ("labtrackr data") published as CSV. There are tw
 - The Labs tab holds public information only (PI, lab page, research area). No private rankings or contact plans.
 
 ## Listings columns
-`id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes, years`
+`id, title, organisation, type, fields, location, year_of_study, uk_or_intl, funded, funding_amount, opens, closes, expected, recurring, link, last_verified, source_type, notes, years, added, update_note`
 - `type`: uni_scheme | society_bursary | international | industry
 - `fields`: comma-separated, from microbiology, neuro, neurotech, biochem, cell-developmental, computational, ecology, engineering-biology, evolution, genetics, infection-immunity, plant, structural, physiology-pharmacology, cancer, cardio-respiratory, metabolism-endocrine, general
   - The Labs tags match Imperial Life Sciences' 10 research themes. A filter for "microbiology" should also show `infection-immunity` labs (decide this in the UI).
 - `recurring`: Y | N | rolling
 - `years`: comma-separated current year of study (3-year BSc) in which a student can apply, e.g. `1,2,3` or `2`. Fill only from the official eligibility text; leave blank when the page doesn't say (blank listings are never hidden by the year filter).
+- `added` (optional): the day the listing went on the site. `update_note` (optional): the latest change worth telling people, as `YYYY-MM-DD: what changed`, for example `2027-01-06: Deadline confirmed`. Overwrite the old note each time. Both only feed the What's new page; a typo there is ignored and never hides the listing.
 - Dates use the format YYYY-MM-DD.
 
 ## Labs columns
@@ -76,7 +77,7 @@ Rules:
 Default sort: Closing soon → Open → Opening soon → Upcoming → Expected → Rolling → TBC → Closed, then by closing date within each group.
 
 ## v1 features
-Board with search, filters (field, type, year, funded, status) and sortable columns. Labs tab. A detail page per listing. `.ics` download. A tracker saved in the browser (localStorage: Interested, Applied, Interview, Offer, Rejected). An application checklist per tracked listing (suggested steps, also browser-only, under `labtrackr:checklist:v1`; the move-device link does not carry it). On Labs: topic search with related words, a PI shortlist with private notes (browser-only, `labtrackr:shortlist:v1`) and a PubMed search link. A calendar feed people can subscribe to (`/calendar.ics`, filtered by field, type and year). A "Suggest a listing" link to a Google Form. "Built by Miguel" footer linking to LinkedIn and GitHub, with no Imperial branding.
+Board with search, filters (field, type, year, funded, status) and sortable columns. Labs tab. A detail page per listing. `.ics` download. A tracker saved in the browser (localStorage: Interested, Applied, Interview, Offer, Rejected). An application checklist per tracked listing (suggested steps, also browser-only, under `labtrackr:checklist:v1`; the move-device link does not carry it). On Labs: topic search with related words, a PI shortlist with private notes (browser-only, `labtrackr:shortlist:v1`) and a PubMed search link. A calendar feed people can subscribe to (`/calendar.ics`, filtered by field, type and year). A What's new page (`/new`) covering the last 30 days. A "Suggest a listing" link to a Google Form. "Built by Miguel" footer linking to LinkedIn and GitHub, with no Imperial branding.
 Laptop-first table layout, which must still work on phones.
 
 ## Working style

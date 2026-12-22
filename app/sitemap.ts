@@ -10,5 +10,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listingPages = listings.map(({ id }) => ({
     url: `${SITE.url}/listing/${encodeURIComponent(id)}`,
   }));
-  return [{ url: `${SITE.url}/` }, { url: `${SITE.url}/labs` }, ...listingPages];
+  return [{ url: `${SITE.url}/` }, { url: `${SITE.url}/labs` }, { url: `${SITE.url}/new` }, ...listingPages];
 }
