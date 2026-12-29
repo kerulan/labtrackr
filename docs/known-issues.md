@@ -19,3 +19,4 @@ Format: date, issue, workaround.
 - 2026-12-29: The site's listing pages show new Sheet rows before the main board does; the board keeps its saved copy for up to about an hour.
 - 2026-12-29: Screen-reader-only text (`sr-only`) is absolutely positioned, so inside a sideways-scrolling box it stretches the whole page unless that box is `relative`. This made the board 697px wide on a 375px phone.
 - 2026-12-29: A listing with a future closing date and no opening date always shows Open. `bps-vacation` therefore says Open although its notes say applications open in January; fill in `opens` once the page gives a day.
+- 2026-12-29: On phones the tracker menu is drawn below the title but comes first in the HTML, because it is the first column on laptops. Chrome follows the visible order (`reading-flow`); in other browsers a keyboard or screen reader reaches the menu first. Each menu names its listing, so the meaning is kept.

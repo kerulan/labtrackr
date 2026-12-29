@@ -114,6 +114,64 @@ describe("Board", () => {
     expect(titles.slice(0, 3)).toEqual(["Alpha summer scheme", "Beta placement", "Gamma studentship"]);
   });
 
+  describe("on a phone, where rows are stacked and the column headings are hidden", () => {
+    const titles = () => within(screen.getByRole("table")).getAllByRole("link").map((link) => link.textContent);
+
+    it("sorts from the Sort by menu, and goes back to grouping by status", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      const menu = screen.getByLabelText<HTMLSelectElement>("Sort by");
+      expect(Array.from(menu.options).map((option) => option.text)).toEqual([
+        "Status",
+        "Closing date, soonest first",
+        "Opening date, earliest first",
+        "Title, A to Z",
+        "Organisation, A to Z",
+        "Closing date, latest first",
+        "Opening date, latest first",
+        "Title, Z to A",
+        "Organisation, Z to A",
+      ]);
+      expect(screen.getByRole("button", { name: "Open · 2" })).not.toBeNull();
+
+      fireEvent.change(menu, { target: { value: "organisation:asc" } });
+      expect(titles()).toEqual(["Alpha summer scheme", "Gamma studentship", "Beta placement"]);
+      expect(screen.queryByRole("button", { name: "Open · 2" })).toBeNull();
+
+      fireEvent.change(menu, { target: { value: "" } });
+      expect(screen.getByRole("button", { name: "Open · 2" })).not.toBeNull();
+    });
+
+    it("keeps the Sort by menu and the column headings in step", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "closes:asc" } });
+      expect(screen.getByRole("columnheader", { name: /Closes/ }).getAttribute("aria-sort")).toBe("ascending");
+
+      fireEvent.click(screen.getByRole("button", { name: /Opportunity/ }));
+      const chosen = () => screen.getByLabelText<HTMLSelectElement>("Sort by").selectedOptions[0]?.text;
+      expect(chosen()).toBe("Title, A to Z");
+      fireEvent.click(screen.getByRole("button", { name: /Opportunity/ }));
+      expect(chosen()).toBe("Title, Z to A");
+
+      fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "title:asc" } });
+      expect(titles()).toEqual(["Alpha summer scheme", "Beta placement", "Gamma studentship"]);
+    });
+
+    it("spells out every table role, because stacking the rows can make a browser forget it is a table", () => {
+      render(<Board listings={listings} today={TODAY} />);
+      const parts = screen.getByRole("table").querySelectorAll("thead, tbody, tr, th, td");
+      expect(Array.from(parts).filter((part) => !part.hasAttribute("role"))).toEqual([]);
+      expect(screen.getByRole("table").getAttribute("role")).toBe("table");
+    });
+
+    it("says what each date and the funding are, because there is no heading above them", () => {
+      render(<Board listings={listings.slice(0, 1)} today={TODAY} />);
+      const cells = screen.getAllByRole("cell").map((cell) => cell.textContent);
+      expect(cells).toContain("Opens 1 Nov 2026");
+      expect(cells).toContain("Closes 10 Feb 2027");
+      expect(cells).toContain("Funded: Yes");
+    });
+  });
+
   it("saves a tracker choice in this browser and can show only tracked listings", () => {
     render(<Board listings={listings} today={TODAY} />);
     fireEvent.change(screen.getByLabelText("My status for Beta placement"), { target: { value: "applied" } });

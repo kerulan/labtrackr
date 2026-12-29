@@ -21,9 +21,18 @@ type Props = {
 
 const COLUMN_COUNT = 9;
 const headCell = "px-2 py-1.5 text-xs font-semibold uppercase tracking-wide";
-const cell = "px-2 py-1 align-middle";
+/**
+ * Below `md` (phones) each row is a stacked block, not a line of cells: title, status, then dates and funding on the
+ * left with the tracker menu on the right. It is the same table restyled, so nothing is sent twice. Changing a table's
+ * `display` can make screen readers forget it is a table, which is why the roles are written out. `reading-flow` makes
+ * the keyboard follow the order you see; browsers without it (not Chrome) still reach the tracker menu before the title.
+ */
+const cell = "block md:table-cell md:px-2 md:py-1 md:align-middle";
+const phoneFull = "order-1 col-span-2";
+const phoneLeft = "order-2 col-start-1 max-md:text-xs max-md:text-zinc-700 dark:max-md:text-zinc-300";
+const phoneRight = "order-3 col-start-2 row-span-3 row-start-3 self-end";
 const LAST_CYCLE_HINT = "Last cycle's date, not confirmed for this year";
-const wideOnly = "hidden md:table-cell";
+const wideCell = "hidden md:table-cell md:px-2 md:py-1 md:align-middle";
 
 const ariaSortFor = (sort: Sort, key: SortKey): "ascending" | "descending" | "none" => {
   if (sort === null || sort.key !== key) return "none";
@@ -36,15 +45,15 @@ function SortableHeader(props: {
   readonly sort: Sort;
   readonly align: "left" | "center";
   readonly onSort: (key: SortKey) => void;
-  readonly className?: string;
 }) {
-  const { label, sortKey, sort, align, onSort, className } = props;
+  const { label, sortKey, sort, align, onSort } = props;
   const arrow = sort === null || sort.key !== sortKey ? "↕" : sort.direction === "asc" ? "↑" : "↓";
   return (
     <th
       scope="col"
+      role="columnheader"
       aria-sort={ariaSortFor(sort, sortKey)}
-      className={`${headCell} ${align === "center" ? "text-center" : "text-left"} ${className ?? ""}`}
+      className={`${headCell} ${align === "center" ? "text-center" : "text-left"}`}
     >
       <button
         type="button"
@@ -60,25 +69,36 @@ function SortableHeader(props: {
   );
 }
 
-function DateCell({ isoDate, lastCycle }: { readonly isoDate: string; readonly lastCycle: boolean }) {
+function DateCell(props: { readonly label: string; readonly isoDate: string; readonly lastCycle: boolean }) {
+  const { label, isoDate, lastCycle } = props;
+  const phoneLabel = <span className="md:hidden">{`${label} `}</span>;
   if (!isoDate) {
     return (
-      <td className={`${cell} text-center`}>
+      <td role="cell" className={`${wideCell} text-center`}>
         <span aria-hidden="true">—</span>
         <span className="sr-only">No date</span>
       </td>
     );
   }
   if (!lastCycle) {
-    return <td className={`${cell} whitespace-nowrap text-center tabular-nums`}>{formatShortDate(isoDate)}</td>;
+    return (
+      <td role="cell" className={`${cell} ${phoneLeft} whitespace-nowrap tabular-nums md:text-center`}>
+        {phoneLabel}
+        {formatShortDate(isoDate)}
+      </td>
+    );
   }
   return (
     <td
+      role="cell"
       title={LAST_CYCLE_HINT}
-      className={`${cell} whitespace-nowrap text-center text-xs tabular-nums leading-tight text-zinc-600 dark:text-zinc-400`}
+      className={`${cell} order-2 col-start-1 text-xs tabular-nums text-zinc-600 md:whitespace-nowrap md:text-center md:leading-tight dark:text-zinc-400`}
     >
-      {formatShortDate(isoDate)}
-      <span className="block italic">last cycle</span>
+      <span className="whitespace-nowrap">
+        {phoneLabel}
+        {formatShortDate(isoDate)}
+      </span>{" "}
+      <span className="whitespace-nowrap italic md:block">last cycle</span>
     </td>
   );
 }
@@ -94,8 +114,11 @@ function ListingRow(props: {
   const lastCycle = row.lastCycle;
   const stage = stageFor(tracker, listing.id);
   return (
-    <tr className="border-t border-zinc-200 odd:bg-white even:bg-zinc-50 dark:border-zinc-800 dark:odd:bg-zinc-950 dark:even:bg-zinc-900">
-      <td className={cell}>
+    <tr
+      role="row"
+      className="grid grid-cols-[minmax(0,1fr)_8.5rem] max-md:[reading-flow:grid-order] gap-x-3 border-t border-zinc-200 px-3 py-3 md:table-row md:p-0 odd:bg-white even:bg-zinc-50 dark:border-zinc-800 dark:odd:bg-zinc-950 dark:even:bg-zinc-900"
+    >
+      <td role="cell" className={`${cell} ${phoneRight}`}>
         <TrackerSelect
           listingTitle={listing.title}
           stage={stage}
@@ -103,13 +126,13 @@ function ListingRow(props: {
         />
         {stage === null ? null : <ChecklistProgress progress={progressOf(stepsFor(checklists, listing))} />}
       </td>
-      <td className={`${cell} ${wideOnly} text-left`}>
+      <td role="cell" className={`${wideCell} text-left`}>
         <div className="line-clamp-2 leading-tight" title={listing.organisation}>
           {listing.organisation}
         </div>
       </td>
-      <td className={`${cell} sticky left-0 z-10 bg-inherit text-left md:static`}>
-        <div className="line-clamp-2 leading-tight md:line-clamp-3" title={listing.title}>
+      <td role="cell" className={`${cell} ${phoneFull} text-left`}>
+        <div className="leading-snug max-md:text-[15px] md:line-clamp-3 md:leading-tight" title={listing.title}>
           <Link
             href={`/listing/${listing.id}`}
             prefetch={false}
@@ -126,24 +149,25 @@ function ListingRow(props: {
             </span>
           ) : null}
         </div>
-        <div className="truncate text-xs leading-tight text-zinc-600 md:hidden dark:text-zinc-400" title={listing.organisation}>
+        <div className="mt-0.5 text-xs leading-tight text-zinc-600 md:hidden dark:text-zinc-400">
           {listing.organisation}
         </div>
       </td>
-      <td className={`${cell} text-center`}>
+      <td role="cell" className={`${cell} ${phoneFull} my-2 md:my-0 md:text-center`}>
         <StatusPill status={status} />
       </td>
-      <DateCell isoDate={listing.opens} lastCycle={lastCycle} />
-      <DateCell isoDate={listing.closes} lastCycle={lastCycle} />
-      <td className={`${cell} ${wideOnly} text-left`}>
+      <DateCell label="Opens" isoDate={listing.opens} lastCycle={lastCycle} />
+      <DateCell label="Closes" isoDate={listing.closes} lastCycle={lastCycle} />
+      <td role="cell" className={`${wideCell} text-left`}>
         <span className="line-clamp-2 leading-tight" title={listing.fields.map(shortFieldLabel).join(", ")}>
           {listing.fields.map(shortFieldLabel).join(", ")}
         </span>
       </td>
-      <td className={`${cell} whitespace-nowrap text-center`} title={listing.fundingAmount || undefined}>
+      <td role="cell" className={`${listing.funded === "" ? wideCell : `${cell} ${phoneLeft}`} md:whitespace-nowrap md:text-center`} title={listing.fundingAmount || undefined}>
+        <span className="md:hidden">Funded: </span>
         {fundedLabel(listing.funded)}
       </td>
-      <td className={`${cell} ${wideOnly} text-left`}>
+      <td role="cell" className={`${wideCell} text-left`}>
         <span className="block cursor-help whitespace-nowrap underline decoration-dotted underline-offset-2" title={listing.yearOfStudy}>
           {yearsShortLabel(listing.years)}
         </span>
@@ -160,13 +184,13 @@ function BandRow(props: {
 }) {
   const { kind, count, isFolded, onToggle } = props;
   return (
-    <tr className="border-t border-zinc-300 bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800">
-      <th scope="colgroup" colSpan={COLUMN_COUNT} className="p-0 text-left">
+    <tr role="row" className="block border-t border-zinc-300 bg-zinc-200 md:table-row dark:border-zinc-700 dark:bg-zinc-800">
+      <th scope="colgroup" role="rowheader" colSpan={COLUMN_COUNT} className="block p-0 text-left md:table-cell">
         <button
           type="button"
           aria-expanded={!isFolded}
           onClick={() => onToggle(kind)}
-          className="flex w-full items-center gap-2 border-l-4 border-accent px-2 py-1 text-left font-semibold"
+          className="flex w-full items-center gap-2 min-h-10 border-l-4 border-accent px-2 py-1 text-left font-semibold md:min-h-0"
         >
           <span aria-hidden="true" className="w-3 text-xs">
             {isFolded ? "▸" : "▾"}
@@ -187,22 +211,22 @@ export function BoardTable({ bands, folded, sort, tracker, checklists, onSort, o
       tabIndex={0}
       className="relative overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
     >
-      <table className="w-full min-w-[50rem] table-fixed border-collapse text-[13px] md:min-w-[76rem]">
-        <colgroup>
+      <table role="table" className="block w-full table-fixed border-collapse text-[13px] md:table md:min-w-[76rem]">
+        <colgroup className="hidden md:table-column-group">
           <col className="w-[7rem]" />
-          <col className="hidden w-[15.5rem] md:table-column" />
-          <col className="w-[13rem] md:w-auto" />
+          <col className="w-[15.5rem]" />
+          <col />
           <col className="w-[13.5rem]" />
           <col className="w-[5.75rem]" />
           <col className="w-[5.75rem]" />
-          <col className="hidden w-[7rem] md:table-column" />
+          <col className="w-[7rem]" />
           <col className="w-[4rem]" />
-          <col className="hidden w-[5.5rem] md:table-column" />
+          <col className="w-[5.5rem]" />
         </colgroup>
         <caption className="sr-only">Science opportunities, grouped by status</caption>
-        <thead className="bg-zinc-900 text-white dark:bg-black">
-          <tr>
-            <th scope="col" className={`${headCell} text-left`}>
+        <thead role="rowgroup" className="hidden bg-zinc-900 text-white md:table-header-group dark:bg-black">
+          <tr role="row">
+            <th scope="col" role="columnheader" className={`${headCell} text-left`}>
               My status
             </th>
             <SortableHeader
@@ -211,7 +235,6 @@ export function BoardTable({ bands, folded, sort, tracker, checklists, onSort, o
               sort={sort}
               align="left"
               onSort={onSort}
-              className={wideOnly}
             />
             <SortableHeader
               label="Opportunity"
@@ -219,28 +242,27 @@ export function BoardTable({ bands, folded, sort, tracker, checklists, onSort, o
               sort={sort}
               align="left"
               onSort={onSort}
-              className="sticky left-0 z-10 bg-zinc-900 md:static dark:bg-black"
             />
-            <th scope="col" className={`${headCell} text-center`}>
+            <th scope="col" role="columnheader" className={`${headCell} text-center`}>
               Status
             </th>
             <SortableHeader label="Opens" sortKey="opens" sort={sort} align="center" onSort={onSort} />
             <SortableHeader label="Closes" sortKey="closes" sort={sort} align="center" onSort={onSort} />
-            <th scope="col" className={`${headCell} ${wideOnly} text-left`}>
+            <th scope="col" role="columnheader" className={`${headCell} text-left`}>
               Fields
             </th>
-            <th scope="col" className={`${headCell} text-center`}>
+            <th scope="col" role="columnheader" className={`${headCell} text-center`}>
               Funded
             </th>
-            <th scope="col" className={`${headCell} ${wideOnly} text-left`}>
+            <th scope="col" role="columnheader" className={`${headCell} text-left`}>
               Year of study
             </th>
           </tr>
         </thead>
         {bands.length === 0 ? (
-          <tbody>
-            <tr>
-              <td colSpan={COLUMN_COUNT} className="px-3 py-6 text-center text-zinc-600 dark:text-zinc-400">
+          <tbody role="rowgroup" className="block md:table-row-group">
+            <tr role="row" className="block md:table-row">
+              <td role="cell" colSpan={COLUMN_COUNT} className="block md:table-cell px-3 py-6 text-center text-zinc-600 dark:text-zinc-400">
                 No listings match these filters.
               </td>
             </tr>
@@ -250,7 +272,7 @@ export function BoardTable({ bands, folded, sort, tracker, checklists, onSort, o
             const kind = band.kind;
             const isFolded = kind !== null && folded.has(kind);
             return (
-              <tbody key={kind ?? "all"}>
+              <tbody key={kind ?? "all"} role="rowgroup" className="block md:table-row-group">
                 {kind === null ? null : (
                   <BandRow kind={kind} count={band.rows.length} isFolded={isFolded} onToggle={onToggleBand} />
                 )}

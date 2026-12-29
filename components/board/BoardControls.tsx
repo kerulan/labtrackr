@@ -21,14 +21,14 @@ type Props = {
 
 const labelClass = "text-xs font-semibold text-zinc-700 dark:text-zinc-300";
 const controlClass =
-  "rounded border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-900";
+  "min-h-10 w-full rounded border border-zinc-300 bg-white px-2 py-1.5 text-base md:min-h-0 md:w-auto md:text-sm dark:border-zinc-600 dark:bg-zinc-900";
 const checkClass = "size-4 accent-[var(--accent)]";
 
 export function BoardControls({ filters, fieldOptions, onChange }: Props) {
   const id = useId();
   return (
-    <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-      <div className="flex min-w-48 flex-1 flex-col gap-1">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:flex md:flex-wrap md:items-end md:gap-x-4">
+      <div className="col-span-2 flex min-w-48 flex-1 flex-col gap-1">
         <label htmlFor={`${id}-search`} className={labelClass}>
           Search
         </label>
@@ -41,7 +41,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           className={controlClass}
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${id}-field`} className={labelClass}>
           Field
         </label>
@@ -59,7 +59,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           ))}
         </select>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${id}-type`} className={labelClass}>
           Type
         </label>
@@ -79,7 +79,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           ))}
         </select>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${id}-status`} className={labelClass}>
           Status
         </label>
@@ -99,7 +99,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           ))}
         </select>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor={`${id}-year`} className={labelClass}>
           Your year
         </label>
@@ -117,7 +117,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           ))}
         </select>
       </div>
-      <label className="flex items-center gap-2 pb-2 text-sm">
+      <label className="flex min-h-10 items-center gap-2 text-sm md:min-h-0 md:pb-2">
         <input
           type="checkbox"
           checked={filters.fundedOnly}
@@ -126,7 +126,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
         />
         Funded only
       </label>
-      <label className="flex items-center gap-2 pb-2 text-sm">
+      <label className="flex min-h-10 items-center gap-2 text-sm md:min-h-0 md:pb-2">
         <input
           type="checkbox"
           checked={filters.trackedOnly}

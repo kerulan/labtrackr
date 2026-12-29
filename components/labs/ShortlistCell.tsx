@@ -21,7 +21,7 @@ export function ShortlistCell({ piName, entry, onStage, onNote }: Props) {
         aria-label={`My list: ${piName}`}
         value={entry?.stage ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className={`w-full rounded border border-zinc-300 bg-white px-1 py-0.5 text-xs dark:border-zinc-600 dark:bg-zinc-900 ${
+        className={`min-h-10 w-full rounded border border-zinc-300 bg-white px-1 py-0.5 text-base md:min-h-0 md:text-xs dark:border-zinc-600 dark:bg-zinc-900 ${
           entry === null ? "italic text-zinc-500 dark:text-zinc-400" : "font-semibold text-accent"
         }`}
       >
@@ -40,7 +40,7 @@ export function ShortlistCell({ piName, entry, onStage, onNote }: Props) {
           maxLength={MAX_NOTE_LENGTH}
           value={entry.note}
           onChange={(event) => onNote(event.target.value)}
-          className="mt-1 block w-full resize-y rounded border border-zinc-300 bg-white px-1.5 py-1 text-base leading-tight sm:text-xs dark:border-zinc-600 dark:bg-zinc-900"
+          className="mt-1 block w-full resize-y rounded border border-zinc-300 bg-white px-1.5 py-1 text-base leading-tight md:text-xs dark:border-zinc-600 dark:bg-zinc-900"
         />
       )}
     </>
