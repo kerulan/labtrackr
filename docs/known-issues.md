@@ -15,3 +15,5 @@ Format: date, issue, workaround.
 - 2026-12-21: pasteur.fr refuses Claude's in-app browser and icr.ac.uk shows a human check. We don't get around these; Miguel opens them by hand. Crick, LMB and the Genetics Society load fine in the in-app browser.
 - 2026-12-21: daad.de redirects to daad-interim.de because DAAD took its sites offline after a cyber attack on 17 Dec. Re-check the `daad-rise` link in January.
 - 2026-12-22: The Labs sheet lists one PI as "UNKNOWN Candice Roufosse" (title missing when collected). Check the title on the official profile, then fix the Sheet and `data/labs-imperial-medicine.csv`.
+- 2026-12-29: In an unattended run the in-app browser can't ask Miguel to approve a new site, so some sites (such as amgenscholars.com) are refused. With his OK, Claude in Chrome opened Amgen. biozentrum.unibas.ch and n8cir.org.uk loaded in neither.
+- 2026-12-29: The site's listing pages show new Sheet rows before the main board does; the board keeps its saved copy for up to about an hour.

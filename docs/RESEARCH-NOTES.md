@@ -35,3 +35,11 @@ Retried on 4 Dec with a real browser (agent-browser). Physoc, ICR and UCL show C
 - **`recurring` can be `rolling`:** shown as a **Rolling** status (UROP direct contact, EMBL).
 - **New `source_type` column:** official, official (programme hub), or third-party. Third-party rows get a small badge.
 - **Two extra status cases:** opens is past and there's no close date, which shows "Open (closing date TBC)". Close is in the future and there's no open date, which shows Open or Closing soon based on the close date.
+
+## Checked on 29 Dec 2026 and left out (don't re-research without a reason)
+- **Unpaid or no funding:** Twycross Zoo, Chester Zoo, Bristol Zoo Project, Sea Watch Foundation, AFBI, CRUK Scotland Institute.
+- **Weak fit:** RIKEN CBS (aimed at graduate students), Lilly science and business (office roles), Dstl, STFC (no biology roles named), WWT (not a student scheme), Science Media Centre (press office).
+- **2027 round already closed:** UTRIP Tokyo, Mitacs Globalink. Worth adding in autumn 2027.
+- **Unclear who can apply, pay or dates:** Marine Institute Ireland, FutureNeuro, Sea Trust, GIMM, King's IoPPN placements, NIAB, Cardiff on-campus, Quadram ME bursary, QUARTILES.
+- **Could not open, check by hand:** Society for Endocrinology (human check), Biozentrum Basel summer programme, N8 CIR internships, Lausanne UNIL summer programme (old link is dead).
+- **Lead not checked:** Queen's Belfast Johnston Cancer Research Centre summer programme (page not found; last year's round may have closed at the end of January).
