@@ -13,7 +13,7 @@ export function TrackerSelect({ listingTitle, stage, onChange }: Props) {
       aria-label={`My status for ${listingTitle}`}
       value={stage ?? ""}
       onChange={(event) => onChange(isStage(event.target.value) ? event.target.value : null)}
-      className={`w-full rounded border border-zinc-300 bg-white px-1 py-0.5 text-xs dark:border-zinc-600 dark:bg-zinc-900 ${
+      className={`min-h-10 w-full rounded border border-zinc-300 bg-white px-1 py-0.5 text-base md:min-h-0 md:text-xs dark:border-zinc-600 dark:bg-zinc-900 ${
         stage === null ? "italic text-zinc-500 dark:text-zinc-400" : "font-semibold text-accent"
       }`}
     >

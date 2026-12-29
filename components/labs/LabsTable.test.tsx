@@ -47,6 +47,21 @@ describe("LabsTable search", () => {
   });
 });
 
+describe("LabsTable on a phone, where rows are stacked", () => {
+  it("spells out every table role, because stacking the rows can make a browser forget it is a table", () => {
+    render(<LabsTable labs={labs} />);
+    const parts = screen.getByRole("table").querySelectorAll("thead, tbody, tr, th, td");
+    expect(Array.from(parts).filter((part) => !part.hasAttribute("role"))).toEqual([]);
+    expect(screen.getByRole("table").getAttribute("role")).toBe("table");
+  });
+
+  it("gives the notes about privacy and shared names before the long list", () => {
+    render(<LabsTable labs={labs} />);
+    const note = screen.getByText(/may include people with the same name/);
+    expect(note.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe("LabsTable shortlist", () => {
   it("offers a note once a PI is saved, and remembers both after a reload", () => {
     render(<LabsTable labs={labs} />);

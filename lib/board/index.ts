@@ -21,6 +21,7 @@ export {
   yearsShortLabel,
 } from "./labels";
 export { NO_FILTERS, arrangeRows, buildRows, fieldsIn, filterRows, isBandOpen, isLastCycle, moreFromOrganisation, nextSort } from "./rows";
+export { SORT_CHOICES, sortFromValue, valueOfSort } from "./sort-choices";
 export type { Band, BandChoice, BoardRow, Filters, Sort, SortKey } from "./rows";
 export {
   TRACKER_STAGES,

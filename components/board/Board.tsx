@@ -9,6 +9,7 @@ import { useChecklists } from "@/components/checklist";
 import { BoardControls } from "./BoardControls";
 import { BoardTable } from "./BoardTable";
 import { ImportBanner } from "./ImportBanner";
+import { SortMenu } from "./SortMenu";
 import { SubscribeCalendar } from "./SubscribeCalendar";
 import { TrackedCalendar } from "./TrackedCalendar";
 import { CopyTrackerLink } from "./TrackerLink";
@@ -63,6 +64,7 @@ export function Board({ listings, today }: Props) {
         {`Showing ${shown.length} of ${rows.length}`}
       </p>
       <SubscribeCalendar filters={filters} />
+      <SortMenu sort={sort} onChange={setSort} />
       <BoardTable
         bands={bands}
         folded={folded}

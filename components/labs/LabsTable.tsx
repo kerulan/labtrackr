@@ -25,7 +25,7 @@ export function LabsTable({ labs }: Props) {
   const visible = filterLabs(savedOnly ? labs.filter(isSaved) : labs, { query, field });
   const emptyText =
     savedOnly && savedCount === 0
-      ? "Your shortlist is empty. Pick a stage in the My list column to save a PI."
+      ? "Your shortlist is empty. Pick a stage in a PI's My list menu to save a PI."
       : "No labs match these filters. Try fewer words, or a broader topic.";
   const isSearching = query.trim() !== "";
   const countText = `Showing ${visible.length} of ${labs.length}${isSearching && visible.length > 1 ? ", best matches first" : ""}`;
@@ -34,22 +34,22 @@ export function LabsTable({ labs }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3 text-sm">
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full flex-col gap-1 md:w-auto">
           <span className="font-medium">Search labs</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Topic, PI or department"
-            className="w-72 rounded border border-zinc-300 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-700"
+            className="min-h-10 w-full rounded border border-zinc-300 bg-white px-2 py-1 text-base md:min-h-0 md:w-72 md:text-sm text-zinc-900 dark:border-zinc-700"
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full flex-col gap-1 md:w-auto">
           <span className="font-medium">Field</span>
           <select
             value={field}
             onChange={(event) => setField(event.target.value)}
-            className="rounded border border-zinc-300 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-700"
+            className="min-h-10 rounded border border-zinc-300 bg-white px-2 py-1 text-base text-zinc-900 md:min-h-0 md:text-sm dark:border-zinc-700"
           >
             <option value="">All fields</option>
             {fields.map((tag) => (
@@ -83,48 +83,53 @@ export function LabsTable({ labs }: Props) {
           Couldn&apos;t save your shortlist in this browser (storage is blocked or full).
         </p>
       ) : null}
+      {/* Before the list, because stacked on a phone it is so long that nobody would reach these. Laptops show them below. */}
+      <div className="flex flex-col gap-1 text-sm text-zinc-600 md:order-1 dark:text-zinc-400">
+        <p>Your shortlist and notes are saved in this browser only. They are never sent to LabTrackr and don&apos;t move to other devices.</p>
+        <p>&quot;Papers&quot; searches PubMed by name, so it may include people with the same name.</p>
+      </div>
       <div
         role="region"
         aria-label="Labs table"
         tabIndex={0}
-        className="overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
+        className="relative overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
       >
-        <table className="w-full min-w-[60rem] table-fixed border-collapse text-[13px]">
-          <colgroup>
-            <col className="w-[10.5rem] md:w-[13rem]" />
-            <col className="w-[10rem] md:w-[13rem]" />
+        <table role="table" className="block w-full table-fixed border-collapse text-[13px] md:table md:min-w-[60rem]">
+          <colgroup className="hidden md:table-column-group">
+            <col className="w-[13rem]" />
+            <col className="w-[13rem]" />
             <col className="w-[15rem]" />
             <col className="w-[10rem]" />
             <col />
             <col className="w-[6rem]" />
           </colgroup>
           <caption className="sr-only">Imperial research labs</caption>
-          <thead className="bg-zinc-900 text-white dark:bg-black">
-            <tr>
-              <th scope="col" className={headCell}>
+          <thead role="rowgroup" className="hidden bg-zinc-900 text-white md:table-header-group dark:bg-black">
+            <tr role="row">
+              <th scope="col" role="columnheader" className={headCell}>
                 PI
               </th>
-              <th scope="col" className={headCell}>
+              <th scope="col" role="columnheader" className={headCell}>
                 My list
               </th>
-              <th scope="col" className={headCell}>
+              <th scope="col" role="columnheader" className={headCell}>
                 Department / section
               </th>
-              <th scope="col" className={headCell}>
+              <th scope="col" role="columnheader" className={headCell}>
                 Fields
               </th>
-              <th scope="col" className={headCell}>
+              <th scope="col" role="columnheader" className={headCell}>
                 Research
               </th>
-              <th scope="col" className={headCell}>
+              <th scope="col" role="columnheader" className={headCell}>
                 Links
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup" className="block md:table-row-group">
             {visible.length === 0 ? (
-              <tr>
-                <td colSpan={COLUMN_COUNT} className="px-3 py-6 text-center text-zinc-600 dark:text-zinc-400">
+              <tr role="row" className="block md:table-row">
+                <td role="cell" colSpan={COLUMN_COUNT} className="block px-3 py-6 text-center text-zinc-600 md:table-cell dark:text-zinc-400">
                   {emptyText}
                 </td>
               </tr>
@@ -135,10 +140,6 @@ export function LabsTable({ labs }: Props) {
             )}
           </tbody>
         </table>
-      </div>
-      <div className="flex flex-col gap-1 text-sm text-zinc-600 dark:text-zinc-400">
-        <p>Your shortlist and notes are saved in this browser only. They are never sent to LabTrackr and don&apos;t move to other devices.</p>
-        <p>&quot;Papers&quot; searches PubMed by name, so it may include people with the same name.</p>
       </div>
     </div>
   );
