@@ -65,6 +65,10 @@ export const STATUS_NAMES: Readonly<Record<StatusKind, string>> = {
   closed: "Closed",
 };
 
+/** The Status menu's wording. It must match what `filterRows` keeps for each choice. */
+export const statusFilterLabel = (kind: StatusKind): string =>
+  kind === "open" ? "Open (including closing soon)" : STATUS_NAMES[kind];
+
 const capitalise = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 const daysLeftLabel = (daysLeft: number): string => {
@@ -118,7 +122,7 @@ export const statusLabel = (status: Status): string => {
     case "tbc":
       return "Dates TBC";
     case "closed":
-      return "Closed";
+      return status.runsAgain ? "Closed for this round" : "Closed";
   }
 };
 

@@ -153,6 +153,10 @@ describe("topic search", () => {
     expect(search([about("one", "Viru")], "virus")).toEqual([]);
   });
 
+  it("still finds the plural when someone types a word ending in -ies", () => {
+    expect(search([about("one", "Cell therapies"), about("two", "Cell therapy")], "therapies").toSorted()).toEqual(["one", "two"]);
+  });
+
   it("treats hyphens, apostrophes and accents as the reader would", () => {
     const rows = [about("one", "Uses cryo-EM", { piName: "Dr Régis O'Regan-Smith" })];
     expect(search(rows, "cryo em")).toEqual(["one"]);

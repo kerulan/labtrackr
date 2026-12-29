@@ -13,6 +13,7 @@ export {
   recurringLabel,
   shortFieldLabel,
   sourceLabel,
+  statusFilterLabel,
   statusLabel,
   typeLabel,
   yearFromValue,

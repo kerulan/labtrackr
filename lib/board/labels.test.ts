@@ -30,7 +30,8 @@ describe("statusLabel", () => {
     [{ kind: "expected", text: "Reopens Spring 2027" }, "Expected · Reopens Spring 2027"],
     [{ kind: "rolling", text: "Rolling: no deadline" }, "Rolling"],
     [{ kind: "tbc" }, "Dates TBC"],
-    [{ kind: "closed", closes: "2026-11-30" }, "Closed"],
+    [{ kind: "closed", closes: "2026-11-30", runsAgain: false }, "Closed"],
+    [{ kind: "closed", closes: "2026-11-30", runsAgain: true }, "Closed for this round"],
   ];
 
   it.each(cases)("labels %j as %s", (status, label) => {
@@ -55,7 +56,7 @@ describe("STATUS_KINDS", () => {
       case "tbc":
         return { kind };
       case "closed":
-        return { kind, closes: "2026-01-01" };
+        return { kind, closes: "2026-01-01", runsAgain: false };
     }
   };
 
@@ -98,7 +99,7 @@ describe("countdownLabel", () => {
     [{ kind: "opening-soon", opens: "2026-12-23", daysUntil: 12 }, "Opens in 12 days"],
     [{ kind: "opening-soon", opens: "2026-12-12", daysUntil: 1 }, "Opens in 1 day"],
     [{ kind: "upcoming", opens: "2027-02-01", daysUntil: 52 }, "Opens in 52 days"],
-    [{ kind: "closed", closes: "2026-11-30" }, "Closed on 30 Nov 2026"],
+    [{ kind: "closed", closes: "2026-11-30", runsAgain: true }, "Closed on 30 Nov 2026"],
     [{ kind: "expected", text: "Reopens Spring 2027" }, null],
     [{ kind: "rolling", text: "Rolling" }, null],
     [{ kind: "tbc" }, null],

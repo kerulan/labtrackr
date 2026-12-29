@@ -1,6 +1,6 @@
 /**
- * Words that mean nearly the same thing to someone looking for a lab. Searching for any word in a
- * group also finds the others, ranked below labs that use the word itself.
+ * Words that mean nearly the same thing to someone looking for a lab or a listing. Searching for any word in a
+ * group also finds the others, ranked below results that use the word itself.
  *
  * Written by hand from the words the PIs' summaries really use. Each entry is the START of a word
  * ("synap" covers synapse, synapses, synaptic); entries with a space match as a phrase. Keep groups

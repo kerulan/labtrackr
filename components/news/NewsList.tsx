@@ -47,7 +47,7 @@ export function NewsList({ listings, today }: Props) {
                   <p className="text-sm text-zinc-600 dark:text-zinc-400">{listing.organisation}</p>
                   {text === "" ? null : <p className="mt-1 text-sm">{text}</p>}
                 </div>
-                <div className="shrink-0">
+                <div className="shrink-0 sm:max-w-[45%]">
                   <StatusPill status={getStatus(listing, today)} />
                 </div>
               </li>
