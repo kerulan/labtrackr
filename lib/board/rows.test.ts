@@ -135,6 +135,59 @@ describe("filterRows", () => {
     expect(keep({ search: "acme" })).toEqual(["open-early"]);
   });
 
+  describe("searching", () => {
+    const find = (search: string, ...listings: ReadonlyArray<Listing>) =>
+      ids(filterRows(buildRows(listings, TODAY), { ...NO_FILTERS, search }, {}));
+    const pond = makeListing({ id: "pond", title: "Pond award", organisation: "Water Trust", fields: ["ecology"], location: "Leeds" });
+    const germs = makeListing({ id: "germs", title: "Germ award", organisation: "Germ Trust", fields: ["infection-immunity"], location: "London", type: "industry" });
+
+    it("finds a listing by its field, using the name shown on the page", () => {
+      expect(find("ecology", pond, germs)).toEqual(["pond"]);
+      expect(find("infection and immunity", pond, germs)).toEqual(["germs"]);
+    });
+
+    it("finds a listing by its place and by its type", () => {
+      expect(find("london", pond, germs)).toEqual(["germs"]);
+      expect(find("bursary", pond, germs)).toEqual(["pond"]);
+    });
+
+    it("needs every word, in any order and across different columns", () => {
+      expect(find("leeds water pond", pond, germs)).toEqual(["pond"]);
+      expect(find("leeds germ", pond, germs)).toEqual([]);
+    });
+
+    it("finds related words, so immunology finds Infection and immunity", () => {
+      expect(find("immunology", pond, germs)).toEqual(["germs"]);
+    });
+
+    it("finds related words in the title", () => {
+      expect(find("tumour", makeListing({ id: "cancer", title: "Cancer award" }), pond)).toEqual(["cancer"]);
+    });
+
+    it("does not treat a related word in the place or organisation as the topic", () => {
+      expect(find("ecosystem", makeListing({ id: "place", location: "Conservation House", organisation: "Plant Conservation Ltd" }))).toEqual([]);
+    });
+
+    it("does not find General listings when someone types the start of that word", () => {
+      expect(find("gene", makeListing({ id: "any", fields: ["general"] }), makeListing({ id: "genes", fields: ["genetics"] }))).toEqual(["genes"]);
+    });
+
+    it("finds Bursary when someone types bursaries", () => {
+      expect(find("society bursaries", pond, germs)).toEqual(["pond"]);
+    });
+
+    it("treats R&D as one word, however it is spaced", () => {
+      const lab = makeListing({ id: "rd", title: "R&D placement" });
+      const other = makeListing({ id: "other", title: "Research day" });
+      expect(find("r&d", lab, other)).toEqual(["rd"]);
+      expect(find("R & D", lab, other)).toEqual(["rd"]);
+    });
+
+    it("keeps the board's order instead of ranking matches", () => {
+      expect(find("ecology", pond, makeListing({ id: "named", title: "Ecology award" }))).toEqual(["pond", "named"]);
+    });
+  });
+
   it("does not search the notes", () => {
     const withNotes = buildRows([makeListing({ id: "n", notes: "secret phrase" })], TODAY);
     expect(filterRows(withNotes, { ...NO_FILTERS, search: "secret" }, {})).toEqual([]);
@@ -163,7 +216,11 @@ describe("filterRows", () => {
 
   it("filters by status kind", () => {
     expect(keep({ statusKind: "closed" })).toEqual(["closed"]);
-    expect(keep({ statusKind: "open" })).toEqual(["open-early", "open-late", "open-noclose"]);
+    expect(keep({ statusKind: "closing-soon" })).toEqual(["closing"]);
+  });
+
+  it("counts listings that close soon as open, because you can still apply", () => {
+    expect(keep({ statusKind: "open" })).toEqual(["closing", "open-early", "open-late", "open-noclose"]);
   });
 
   it("filters to tracked listings only", () => {
@@ -196,8 +253,12 @@ describe("isLastCycle", () => {
     return status ? isLastCycle(status, closes, TODAY) : null;
   };
 
-  it("is true when the closing date has passed and the row shows Dates TBC", () => {
-    expect(check({ recurring: "Y", opens: "2026-10-15", closes: "2026-11-30" })).toBe(true);
+  it("is true when the closing date has long passed and the row shows Dates TBC", () => {
+    expect(check({ recurring: "Y", opens: "2026-01-15", closes: "2026-02-28" })).toBe(true);
+  });
+
+  it("is false for a yearly listing that closed recently, because its dates were this round's", () => {
+    expect(check({ recurring: "Y", opens: "2026-10-15", closes: "2026-11-30" })).toBe(false);
   });
 
   it("is true when the closing date has passed and the row shows Expected", () => {
@@ -253,6 +314,13 @@ describe("sorting by dates ignores last cycle's dates", () => {
   it("does the same when sorting by opening date", () => {
     const asc = arrangeRows(staleRows, { key: "opens", direction: "asc" })[0]?.rows ?? [];
     expect(ids(asc)).toEqual(["current", "stale"]);
+  });
+
+  it("puts a yearly scheme that has just closed after live deadlines, whichever way it sorts", () => {
+    const justClosed = makeListing({ id: "just-closed", recurring: "Y", opens: "2026-10-01", closes: "2026-12-10" });
+    const both = buildRows([justClosed, current], TODAY);
+    expect(ids(arrangeRows(both, { key: "closes", direction: "asc" })[0]?.rows ?? [])).toEqual(["current", "just-closed"]);
+    expect(ids(arrangeRows(both, { key: "closes", direction: "desc" })[0]?.rows ?? [])).toEqual(["current", "just-closed"]);
   });
 
   it("still sorts the dates of a plain Closed row", () => {

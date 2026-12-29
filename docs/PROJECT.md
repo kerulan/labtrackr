@@ -71,10 +71,11 @@ Data comes from a Google Sheet ("labtrackr data") published as CSV. There are tw
 ## Status logic (`lib/status/status.ts`, pure function, unit-tested with Vitest)
 Statuses: Closing soon (closes in 7 days or less), Open, Opening soon (opens in 30 days or less), Upcoming, Expected (from `expected` text), Rolling, Dates TBC, Closed.
 Rules:
-- Closed + recurring: shows Expected if there's `expected` text, otherwise Dates TBC.
+- Closed + recurring: shows Expected if there's `expected` text. Otherwise it shows "Closed for this round" for 180 days after the deadline, then Dates TBC.
+- The board's Open filter also keeps Closing soon listings, because you can still apply to them.
 - Opens past and no closes: shows "Open (closing date TBC)".
 - Closes future and no opens: shows Open or Closing soon.
-Default sort: Closing soon → Open → Opening soon → Upcoming → Expected → Rolling → TBC → Closed, then by closing date within each group.
+Default sort: Closing soon → Open → Opening soon → Upcoming → Expected → Rolling → TBC → Closed, then by closing date within each group. When someone sorts by a date column, a yearly scheme whose round is over counts as having no date, so it comes last.
 
 ## v1 features
 Board with search, filters (field, type, year, funded, status) and sortable columns. Labs tab. A detail page per listing. `.ics` download. A tracker saved in the browser (localStorage: Interested, Applied, Interview, Offer, Rejected). An application checklist per tracked listing (suggested steps, also browser-only, under `labtrackr:checklist:v1`; the move-device link does not carry it). On Labs: topic search with related words, a PI shortlist with private notes (browser-only, `labtrackr:shortlist:v1`) and a PubMed search link. A calendar feed people can subscribe to (`/calendar.ics`, filtered by field, type and year). A What's new page (`/new`) covering the last 30 days. A "Suggest a listing" link to a Google Form. "Built by Miguel" footer linking to LinkedIn and GitHub, with no Imperial branding.

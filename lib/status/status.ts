@@ -15,12 +15,14 @@ export type Status =
   | { readonly kind: "expected"; readonly text: string }
   | { readonly kind: "rolling"; readonly text: string }
   | { readonly kind: "tbc" }
-  | { readonly kind: "closed"; readonly closes: string };
+  | { readonly kind: "closed"; readonly closes: string; readonly runsAgain: boolean };
 
 export type StatusKind = Status["kind"];
 
 const CLOSING_SOON_DAYS = 7;
 const OPENING_SOON_DAYS = 30;
+/** After this, a yearly scheme's old deadline says little about the next round, so it goes back to Dates TBC. */
+const CLOSED_THIS_ROUND_DAYS = 180;
 const MS_PER_DAY = 86_400_000;
 
 const toUtcDay = (isoDate: string): number => {
@@ -37,10 +39,11 @@ const withoutCurrentDates = (listing: StatusInput): Status => {
   return { kind: "tbc" };
 };
 
-const afterClosing = (listing: StatusInput, closes: string): Status => {
-  if (listing.recurring !== "Y") return { kind: "closed", closes };
+const afterClosing = (listing: StatusInput, closes: string, today: string): Status => {
+  if (listing.recurring !== "Y") return { kind: "closed", closes, runsAgain: false };
   const text = listing.expected.trim();
-  return text ? { kind: "expected", text } : { kind: "tbc" };
+  if (text) return { kind: "expected", text };
+  return daysBetween(closes, today) <= CLOSED_THIS_ROUND_DAYS ? { kind: "closed", closes, runsAgain: true } : { kind: "tbc" };
 };
 
 const beforeOpening = (opens: string, today: string): Status => {
@@ -60,7 +63,7 @@ const whileOpen = (closes: string, today: string): Status => {
 
 export const getStatus = (listing: StatusInput, today: string): Status => {
   const { opens, closes } = listing;
-  if (closes && daysBetween(today, closes) < 0) return afterClosing(listing, closes);
+  if (closes && daysBetween(today, closes) < 0) return afterClosing(listing, closes, today);
   if (opens && daysBetween(today, opens) > 0) return beforeOpening(opens, today);
   if (opens || closes) return whileOpen(closes, today);
   return withoutCurrentDates(listing);

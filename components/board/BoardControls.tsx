@@ -2,11 +2,11 @@ import { useId } from "react";
 import {
   LISTING_TYPE_ORDER,
   STATUS_KINDS,
-  STATUS_NAMES,
   STUDY_YEAR_CHOICES,
   fieldLabel,
   isListingType,
   isStatusKind,
+  statusFilterLabel,
   typeLabel,
   yearFromValue,
   yearLabel,
@@ -36,7 +36,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           id={`${id}-search`}
           type="search"
           value={filters.search}
-          placeholder="Title or organisation"
+          placeholder="Title, field, place…"
           onChange={(event) => onChange({ ...filters, search: event.target.value })}
           className={controlClass}
         />
@@ -94,7 +94,7 @@ export function BoardControls({ filters, fieldOptions, onChange }: Props) {
           <option value="">All statuses</option>
           {STATUS_KINDS.map((kind) => (
             <option key={kind} value={kind}>
-              {STATUS_NAMES[kind]}
+              {statusFilterLabel(kind)}
             </option>
           ))}
         </select>

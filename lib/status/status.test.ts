@@ -92,6 +92,7 @@ describe("getStatus", () => {
       expect(getStatus(listing({ opens: "2026-10-01", closes: "2026-12-10" }), TODAY)).toEqual({
         kind: "closed",
         closes: "2026-12-10",
+        runsAgain: false,
       });
     });
 
@@ -105,11 +106,24 @@ describe("getStatus", () => {
       expect(getStatus(listing({ closes: "2026-12-01", recurring: "rolling", expected: "Rolling" }), TODAY)).toEqual({
         kind: "closed",
         closes: "2026-12-01",
+        runsAgain: false,
       });
     });
 
-    it("is Dates TBC for a recurring listing with no expected text", () => {
-      expect(getStatus(listing({ closes: "2026-12-09", recurring: "Y" }), TODAY)).toEqual({ kind: "tbc" });
+    it("is Closed the day after the deadline for a yearly listing, and says it runs again", () => {
+      expect(getStatus(listing({ closes: "2026-12-10", recurring: "Y" }), TODAY)).toEqual({
+        kind: "closed",
+        closes: "2026-12-10",
+        runsAgain: true,
+      });
+    });
+
+    it("keeps a yearly listing Closed up to 180 days after its deadline", () => {
+      expect(getStatus(listing({ closes: "2026-06-14", recurring: "Y" }), TODAY)).toMatchObject({ kind: "closed" });
+    });
+
+    it("goes back to Dates TBC for a yearly listing 181 days after its deadline", () => {
+      expect(getStatus(listing({ closes: "2026-06-13", recurring: "Y" }), TODAY)).toEqual({ kind: "tbc" });
     });
   });
 

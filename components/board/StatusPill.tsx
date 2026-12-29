@@ -41,13 +41,14 @@ const fullText = (status: Status): string =>
 
 export function StatusPill({ status }: { readonly status: Status }) {
   const styles = PILL_STYLES[status.kind];
+  const isQuote = status.kind === "expected";
   return (
     <span
       title={fullText(status)}
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${styles.pill}`}
+      className={`inline-flex max-w-full items-center gap-1.5 border px-2 py-0.5 text-xs font-medium ${isQuote ? "rounded-xl text-left leading-tight" : "rounded-full"} ${styles.pill}`}
     >
       <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${styles.dot}`} />
-      <span className="truncate">{statusLabel(status)}</span>
+      <span className={isQuote ? "min-w-0 break-words" : "truncate"}>{statusLabel(status)}</span>
     </span>
   );
 }

@@ -180,11 +180,12 @@ function BandRow(props: {
 
 export function BoardTable({ bands, folded, sort, tracker, checklists, onSort, onToggleBand, onChangeStage }: Props) {
   return (
+    // `relative` keeps the hidden screen-reader text inside this box; without it the whole page slides sideways on phones.
     <div
       role="region"
       aria-label="Opportunities table"
       tabIndex={0}
-      className="overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
+      className="relative overflow-x-auto rounded border border-zinc-300 dark:border-zinc-700"
     >
       <table className="w-full min-w-[50rem] table-fixed border-collapse text-[13px] md:min-w-[76rem]">
         <colgroup>

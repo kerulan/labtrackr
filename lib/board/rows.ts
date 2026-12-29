@@ -1,6 +1,9 @@
 import type { Listing, ListingType, StudyYear } from "@/lib/data";
+import { matchScore, searchWords } from "@/lib/search";
+import type { SearchWord } from "@/lib/search";
 import { compareByStatus, getStatus } from "@/lib/status";
 import type { Status, StatusKind } from "@/lib/status";
+import { fieldLabel, typeLabel } from "./labels";
 import { stageFor } from "./tracker";
 import type { Tracker } from "./tracker";
 
@@ -44,9 +47,22 @@ export const buildRows = (listings: ReadonlyArray<Listing>, today: string): Read
     return { listing, status, lastCycle: isLastCycle(status, listing.closes, today) };
   });
 
-const matchesSearch = (listing: Listing, search: string): boolean => {
-  const needle = search.trim().toLowerCase();
-  return needle === "" || `${listing.title}\n${listing.organisation}`.toLowerCase().includes(needle);
+/**
+ * Rows stay in status order, so every place counts the same: a listing either matches or it doesn't.
+ * The "general" tag is left out, or typing "gene" would find every General listing.
+ */
+const matchesSearch = (listing: Listing, words: ReadonlyArray<SearchWord>): boolean => {
+  if (words.length === 0) return true;
+  const fields = listing.fields
+    .filter((field) => field !== "general")
+    .map(fieldLabel)
+    .join(" ");
+  const places = [listing.title, listing.organisation, fields, listing.location, typeLabel(listing.type)].map((text) => ({
+    text,
+    wholeWord: 1,
+    wordStart: 1,
+  }));
+  return matchScore({ places, topic: `${listing.title} ${fields}`, words }) > 0;
 };
 
 const matchesField = (listing: Listing, field: string): boolean =>
@@ -55,21 +71,27 @@ const matchesField = (listing: Listing, field: string): boolean =>
 const matchesYear = (listing: Listing, year: StudyYear | null): boolean =>
   year === null || listing.years.length === 0 || listing.years.includes(year);
 
+/** "Open" means "can I apply now?", so it includes listings that close soon. */
+const matchesStatus = (status: Status, kind: StatusKind | ""): boolean =>
+  kind === "" || status.kind === kind || (kind === "open" && status.kind === "closing-soon");
+
 export const filterRows = (
   rows: ReadonlyArray<BoardRow>,
   filters: Filters,
   tracker: Tracker,
-): ReadonlyArray<BoardRow> =>
-  rows.filter(
+): ReadonlyArray<BoardRow> => {
+  const words = searchWords(filters.search);
+  return rows.filter(
     ({ listing, status }) =>
-      matchesSearch(listing, filters.search) &&
+      matchesSearch(listing, words) &&
       matchesField(listing, filters.field) &&
       matchesYear(listing, filters.year) &&
       (filters.type === "" || listing.type === filters.type) &&
       (!filters.fundedOnly || listing.funded === "Y") &&
-      (filters.statusKind === "" || status.kind === filters.statusKind) &&
+      matchesStatus(status, filters.statusKind) &&
       (!filters.trackedOnly || stageFor(tracker, listing.id) !== null),
   );
+};
 
 const byStatus = (a: BoardRow, b: BoardRow): number => compareByStatus(a.status, b.status);
 
@@ -82,7 +104,10 @@ const groupByStatus = (sorted: ReadonlyArray<BoardRow>): ReadonlyArray<Band> =>
   }, []);
 
 const textOf = (row: BoardRow, key: "title" | "organisation"): string => row.listing[key];
-const dateOf = (row: BoardRow, key: "opens" | "closes"): string => (row.lastCycle ? "" : row.listing[key]);
+/** A yearly scheme whose round is over sorts as if it had no date, so it never comes before a deadline you can still meet. */
+const isRoundOver = ({ status, lastCycle }: BoardRow): boolean => lastCycle || (status.kind === "closed" && status.runsAgain);
+
+const dateOf = (row: BoardRow, key: "opens" | "closes"): string => (isRoundOver(row) ? "" : row.listing[key]);
 
 const compareBy = (key: SortKey, directionSign: 1 | -1) => (a: BoardRow, b: BoardRow): number => {
   if (key === "title" || key === "organisation") {

@@ -17,3 +17,5 @@ Format: date, issue, workaround.
 - 2026-12-22: The Labs sheet lists one PI as "UNKNOWN Candice Roufosse" (title missing when collected). Check the title on the official profile, then fix the Sheet and `data/labs-imperial-medicine.csv`.
 - 2026-12-29: In an unattended run the in-app browser can't ask Miguel to approve a new site, so some sites (such as amgenscholars.com) are refused. With his OK, Claude in Chrome opened Amgen. biozentrum.unibas.ch and n8cir.org.uk loaded in neither.
 - 2026-12-29: The site's listing pages show new Sheet rows before the main board does; the board keeps its saved copy for up to about an hour.
+- 2026-12-29: Screen-reader-only text (`sr-only`) is absolutely positioned, so inside a sideways-scrolling box it stretches the whole page unless that box is `relative`. This made the board 697px wide on a 375px phone.
+- 2026-12-29: A listing with a future closing date and no opening date always shows Open. `bps-vacation` therefore says Open although its notes say applications open in January; fill in `opens` once the page gives a day.

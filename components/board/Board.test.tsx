@@ -131,8 +131,8 @@ describe("Board", () => {
     const recurring = makeListing({
       id: "daad",
       title: "Delta recurring award",
-      opens: "2026-10-15",
-      closes: "2026-11-30",
+      opens: "2026-01-15",
+      closes: "2026-02-28",
       recurring: "Y",
     });
     render(<Board listings={[recurring, ...listings.slice(0, 1)]} today={TODAY} />);
@@ -141,7 +141,31 @@ describe("Board", () => {
     expect(markers).toHaveLength(2);
     const cell = markers[1]?.closest("td");
     expect(cell?.getAttribute("title")).toBe("Last cycle's date, not confirmed for this year");
-    expect(cell?.textContent).toContain("30 Nov 2026");
+    expect(cell?.textContent).toContain("28 Feb 2026");
+  });
+
+  it("puts a yearly scheme that has just closed under Closed, with its real dates", () => {
+    const justClosed = makeListing({ id: "just", title: "Epsilon yearly award", closes: "2026-12-10", recurring: "Y" });
+    render(<Board listings={[justClosed]} today={TODAY} />);
+    fireEvent.click(screen.getByRole("button", { name: "Closed · 1" }));
+
+    expect(screen.getByText("Closed for this round")).not.toBeNull();
+    expect(screen.getByText("10 Dec 2026")).not.toBeNull();
+    expect(screen.queryByText("last cycle")).toBeNull();
+  });
+
+  it("says that the Open filter includes listings closing soon, and shows them", () => {
+    const soon = makeListing({ id: "soon", title: "Zeta deadline", opens: "2026-11-01", closes: "2026-12-14" });
+    render(<Board listings={[soon, ...listings]} today={TODAY} />);
+    const status = screen.getByLabelText<HTMLSelectElement>("Status");
+    const wordingFor = (value: string) => Array.from(status.options).find((option) => option.value === value)?.text;
+    expect(wordingFor("open")).toBe("Open (including closing soon)");
+    expect(wordingFor("closed")).toBe("Closed");
+
+    fireEvent.change(status, { target: { value: "open" } });
+
+    expect(screen.getByText("Showing 3 of 4")).not.toBeNull();
+    expect(screen.getByText("Zeta deadline")).not.toBeNull();
   });
 
   it("shows the Closed band unfolded when the status filter is Closed", () => {
